@@ -49,6 +49,7 @@ MAIN_NAV = ["", "utleie", "om-oss", "kontakt", "vilkar"]
 SUB_NAV = ["adria-altea-552-pk-galleri", "snoskuter", "henger", "racing-simulator", "hytte"]
 # Utkast: bygges bare i forhåndsvisningen, ikke på det publiserte nettstedet.
 # Fjern sluggen herfra når siden skal ut. Bildene ligger i utkast-bilder/ (ikke i git) til da.
+# Kildefiler for utkast-bilder/: Dropbox …/Namsen Utleie/_nettside-arbeid/hytte/ (kopieres inn før bygg).
 DRAFT = {"hytte"}
 # Sider som åpner med en fullskjerms bildescene (menyen legges over bildet).
 HERO = {"", "adria-altea-552-pk-galleri", "snoskuter", "henger", "racing-simulator", "hytte"}
@@ -109,7 +110,7 @@ main .scene .wrap{padding-top:0;padding-bottom:0}
 .tag{font:600 .78rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);max-width:none}
 .price small{font:400 .95rem var(--body);color:var(--muted)}
 .shot{margin:0;aspect-ratio:4/3;background:var(--line);overflow:hidden}
-.shot img{width:100%;height:100%;object-fit:cover}
+.shot img,.shot video{width:100%;height:100%;object-fit:cover;display:block}
 .shot.ph{display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:var(--muted);font-size:.9rem;
   background:repeating-linear-gradient(135deg,var(--line) 0 12px,transparent 12px 24px)}
 mark.todo{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:4px;font-size:.85em;font-weight:600}
@@ -247,6 +248,13 @@ class Ctx:
         load = "" if eager else ' loading="lazy"'
         return f'<div class="shot"><img src="{BASE}/images/{fname}" alt="{html.escape(alt)}"{load}></div>'
 
+    def vid(self, fname, poster, alt):
+        if self.preview and not self._has(fname):
+            return self.img(poster, alt)
+        pre = "images/" if self.preview else f"{BASE}/images/"
+        return (f'<div class="shot"><video src="{pre}{fname}" poster="{pre}{poster}" autoplay muted loop playsinline '
+                f'preload="metadata" aria-label="{html.escape(alt)}"></video></div>')
+
     def bg(self, fname, alt, eager=False):
         if fname is None:
             return '<div class="bg plain"></div>'
@@ -288,11 +296,11 @@ def facts(items):
             + '</div></div></section>')
 
 
-def duo(c, f, alt, h, text, tag="", flip=False, ratio="4/5", extra="", tint=False):
+def duo(c, f, alt, h, text, tag="", flip=False, ratio="4/5", extra="", tint=False, media=None):
     tg = f'<p class="tag">{tag}</p>' if tag else ""
     return (f'<section class="sec{" tint" if tint else ""}"><div class="wrap"><div class="duo{" flip" if flip else ""}" style="--r:{ratio}">'
             f'<div class="txt stack rv">{tg}<h2>{h}</h2>{text}{extra}</div>'
-            f'<div class="rv" style="--i:1">{c.img(f, alt)}</div></div></div></section>')
+            f'<div class="rv" style="--i:1">{media or c.img(f, alt)}</div></div></div></section>')
 
 
 def strip(c, h, lst, text=""):
@@ -474,9 +482,11 @@ def p_hytte(c):
     airbnb = book(AIRBNB_HYTTE, 'Se pris og book på Airbnb')
     return f"""<main>
 {scene(c, 'hytte-ute-1.jpg', 'Mørk tømmerhytte med hvite vinduer og overbygd veranda', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
-       sub='Tømmerhytte med to soverom og hems, kort vei til bakken og skistua. Pris og ledige datoer finner du på Airbnb.',
+       sub='Tømmerhytte med to soverom og hems, kort vei til bakken og skistua. Alpint, langrenn og snøskuter i samme område. Pris og ledige datoer finner du på Airbnb.',
        cta=airbnb + ' ' + TODO('AIRBNB-LENKE MANGLER'))}
 {scene(c, 'hytte-ute-2.jpg', 'Gavlveggen på hytta med vindu i første etasje og på hemsen', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
+{scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
+       sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
 {facts([('2', 'soverom'), ('1', 'hems'), (TODO('ANTALL'), 'sengeplasser'), ('1', 'overbygd veranda')])}
 {duo(c, 'hytte-stue-1.jpg', 'Stue med hjørnesofa, salongbord og dører inn til soverommene', 'Samles i stua',
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue')}
@@ -491,6 +501,21 @@ def p_hytte(c):
      ('hytte-spis-1.jpg', 'Hvitt spisebord i hjørnet med TV på veggen og vinduer på to sider', 'Spiseplass og TV'),
      ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
+{duo(c, 'hytte-grill.jpg', 'Pølser på grillristen over bålpanna på terrassen, med snø og rekkverk i bakgrunnen', 'Fyr opp på terrassen',
+     f'<p>Etter en dag i bakken: tenn bålpanna, legg pølsene på risten og la kvelden ta den tida den trenger. {TODO("MÅ BEKREFTES: FØLGER BÅLPANNE/GRILL MED HYTTA? VED INKLUDERT?")}</p>', tag='Ute', ratio='3/4')}
+{duo(c, None, 'Snøskuterløype gjennom snødekt granskog en solskinnsdag, sett fra førersetet', 'Ut i skogen på skuter',
+     '<p>Lei snøskuter hos Namsen Utleie og opplev skogen og fjellet rundt Grong. Kjør i merkede løyper, og følg reglene for snøskuterkjøring.</p>',
+     tag='Snøskuter', flip=True, ratio='3/4', extra=f'<div class="row"><a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a></div>',
+     media=c.vid('omr-skuterlopa.mp4', 'omr-skuterlopa.jpg', 'Snøskuterløype gjennom snødekt granskog, sett fra førersetet'))}
+{strip(c, 'Rundt hytta',
+    [('omr-fjell.jpg', 'Snødekt snaufjell med lav vintersol og skyer', 'Snaufjellet over skoggrensa', '4/3'),
+     ('omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', 'Bakken i skumringen', '4/3'),
+     ('omr-preparering.jpg', 'Tråkkemaskin i en nypreparert bakke mellom snødekte trær, sett fra lufta', 'Nypreparert bakke', '4/3'),
+     ('omr-skog.jpg', 'Vintersol mellom høye furutrær i snødekt skog', 'Vintersol i skogen'),
+     ('omr-bu.jpg', 'Gammel værbitt bu med snø på taket og utsikt over dalen', 'Gammel bu i fjellet'),
+     ('omr-hyttefelt.jpg', 'Hytter med snø på takene en vinterkveld, sett fra lufta', 'Hyttefelt en vinterkveld', '4/3'),
+     ('omr-anlegg.jpg', 'Skianlegget med parkering, heis og hytter sett fra lufta', 'Skianlegget fra lufta', '4/3')],
+    text='Bildene er fra området rundt Grong skisenter.')}
 {section(f'''<h2 class="rv">Det praktiske</h2>
   <div class="two">
     <div class="panel"><h3>Nøkkeldata</h3><dl class="spec">
@@ -508,7 +533,7 @@ def p_hytte(c):
       <li>Inn- og utsjekk: {TODO('KLOKKESLETT OG NØKKELBOKS')}</li></ul></div>
   </div>''', tint=True)}
 {section(f'<h2 class="rv">Leievilkår for hytta</h2><div>{terms}</div>')}
-{scene(c, 'hytte-ute-1.jpg', 'Mørk tømmerhytte med hvite vinduer og overbygd veranda', ['Ledige datoer', 'og pris på Airbnb.'], cls='split fl', 
+{scene(c, 'omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', ['Ledige datoer', 'og pris på Airbnb.'], 
        sub='Kombiner hytteturen med snøskuter og henger fra Namsen Utleie.',
        cta=airbnb + f'<a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a>')}
 {tiles(c, 'hytte')}
