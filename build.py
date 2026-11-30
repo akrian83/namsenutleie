@@ -324,7 +324,7 @@ TILES = [
     ("snoskuter", "snoskuter-hero.jpg", "To Polaris snøskutere i dyp snø", "Snøskuter", f"Polaris SKS og RMK · fra {kr(1990)} per døgn"),
     ("henger", "henger-side.jpg", "Skuter- og varehenger", "Henger", f"Skuter- og varehenger · fra {kr(700)} per døgn"),
     ("racing-simulator", None, "", "Simulator", f"Fullskala rigg · {kr(5500)} inntil 4 døgn"),
-    ("hytte", "hytte-ute-1.jpg", "Mørk tømmerhytte med overbygd veranda", "Hytte", "Ved Grong skisenter · bookes på Airbnb"),
+    ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · bookes på Airbnb"),
 ]
 
 
@@ -481,10 +481,10 @@ def p_hytte(c):
                     for i, (h, items) in enumerate(HYTTE_TERMS, 1))
     airbnb = book(AIRBNB_HYTTE, 'Se pris og book på Airbnb')
     return f"""<main>
-{scene(c, 'hytte-ute-1.jpg', 'Mørk tømmerhytte med hvite vinduer og overbygd veranda', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
+{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
        sub='Tømmerhytte med to soverom og hems, kort vei til bakken og skistua. Alpint, langrenn og snøskuter i samme område. Pris og ledige datoer finner du på Airbnb.',
        cta=airbnb + ' ' + TODO('AIRBNB-LENKE MANGLER'))}
-{scene(c, 'hytte-ute-2.jpg', 'Gavlveggen på hytta med vindu i første etasje og på hemsen', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
+{scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
 {facts([('2', 'soverom'), ('1', 'hems'), (TODO('ANTALL'), 'sengeplasser'), ('1', 'overbygd veranda')])}
@@ -501,6 +501,8 @@ def p_hytte(c):
      ('hytte-spis-1.jpg', 'Hvitt spisebord i hjørnet med TV på veggen og vinduer på to sider', 'Spiseplass og TV'),
      ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
+{duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
+     '<p>Verandaen er overbygd, med stoler og bord. Her kan du sitte ute også når det snør.</p>', tag='Veranda', flip=True, ratio='3/4')}
 {duo(c, 'hytte-grill.jpg', 'Pølser på grillristen over bålpanna på terrassen, med snø og rekkverk i bakgrunnen', 'Fyr opp på terrassen',
      f'<p>Etter en dag i bakken: tenn bålpanna, legg pølsene på risten og la kvelden ta den tida den trenger. {TODO("MÅ BEKREFTES: FØLGER BÅLPANNE/GRILL MED HYTTA? VED INKLUDERT?")}</p>', tag='Ute', ratio='3/4')}
 {duo(c, None, 'Snøskuterløype gjennom snødekt granskog en solskinnsdag, sett fra førersetet', 'Ut i skogen på skuter',
@@ -508,7 +510,9 @@ def p_hytte(c):
      tag='Snøskuter', flip=True, ratio='3/4', extra=f'<div class="row"><a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a></div>',
      media=c.vid('omr-skuterlopa.mp4', 'omr-skuterlopa.jpg', 'Snøskuterløype gjennom snødekt granskog, sett fra førersetet'))}
 {strip(c, 'Rundt hytta',
-    [('omr-fjell.jpg', 'Snødekt snaufjell med lav vintersol og skyer', 'Snaufjellet over skoggrensa', '4/3'),
+    [('omr-skistua-kveld.jpg', 'Skianlegget en vinterkveld med flomlys og snøproduksjon i bakken', 'Snøproduksjon ved skistua', '4/3'),
+     ('omr-grillhytte.jpg', 'Grillhytte med snø på taket, med flomlyst bakke i bakgrunnen', 'Grillhytte ved bakken'),
+     ('omr-fjell.jpg', 'Snødekt snaufjell med lav vintersol og skyer', 'Snaufjellet over skoggrensa', '4/3'),
      ('omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', 'Bakken i skumringen', '4/3'),
      ('omr-preparering.jpg', 'Tråkkemaskin i en nypreparert bakke mellom snødekte trær, sett fra lufta', 'Nypreparert bakke', '4/3'),
      ('omr-skog.jpg', 'Vintersol mellom høye furutrær i snødekt skog', 'Vintersol i skogen'),
@@ -583,7 +587,7 @@ def p_utleie(c):
          f"{kr(5500)} <small>inntil 4 døgn</small>"),
     ]
     if c.live("hytte"):
-        rows.append(("hytte", "hytte-ute-1.jpg", "Mørk tømmerhytte med hvite vinduer og overbygd veranda",
+        rows.append(("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda",
                      "Hytte ved Grong skisenter", "Hytte med to soverom og hems, kort vei til bakken og skistua.",
                      "Pris på Airbnb <small>varierer med sesong</small>"))
     cards = "".join(
