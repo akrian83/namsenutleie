@@ -448,7 +448,7 @@ HYTTE_TERMS = [
     ("Bestilling og betaling", [
         "Hytta bestilles og betales gjennom Airbnb. Pris, betaling, avbestilling og refusjon følger reglene som står i annonsen på Airbnb.",
         "Den som bestiller er ansvarlig leietaker og skal selv bo i hytta under oppholdet.",
-        f"Antall gjester skal ikke overstige det som er oppgitt i bestillingen. {TODO('MAKS ANTALL GJESTER')}"]),
+        "Antall gjester skal ikke overstige det som er oppgitt i bestillingen, og aldri mer enn 7."]),
     ("Innsjekk og utsjekk", [
         f"Innsjekk fra kl. {TODO('KLOKKESLETT')}, utsjekk innen kl. {TODO('KLOKKESLETT')}.",
         "Hytta har selvbetjent innsjekk. Praktisk informasjon sendes i Airbnb før ankomst.",
@@ -487,18 +487,20 @@ def p_hytte(c):
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
-{facts([('2', 'soverom'), ('1', 'hems'), (TODO('ANTALL'), 'sengeplasser'), ('1', 'overbygd veranda')])}
+{facts([('2', 'soverom'), ('1', 'hems'), ('7', 'gjester'), ('1', 'overbygd veranda')])}
 {duo(c, 'hytte-stue-1.jpg', 'Stue med hjørnesofa, salongbord og dører inn til soverommene', 'Samles i stua',
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue')}
 {scene(c, 'hytte-stue-2.jpg', 'Hjørnesofa mot brun panelvegg under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
-{duo(c, 'hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, vask og platetopp', 'Lag maten sammen',
-     f'<p>Kjøkken med platetopp og vask, og spisebordet like ved. {TODO("UTSTYR MÅ BEKREFTES: OPPVASKMASKIN, KAFFEMASKIN OSV.")}</p>', tag='Kjøkken', flip=True)}
+{duo(c, 'hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, mørk benkeplate, innebygd stekeovn, platetopp og vask under vinduet', 'Lag maten sammen',
+     f'<p>Kjøkken med stekeovn, platetopp og vask, og spisebordet like ved. {TODO("UTSTYR MÅ BEKREFTES: OPPVASKMASKIN, KAFFEMASKIN OSV.")}</p>', tag='Kjøkken', flip=True)}
+{duo(c, 'hytte-spis-3.jpg', 'Hvitt spisebord med to benker foran vinduet i stua', 'Plass rundt bordet',
+     '<p>Spisebord med benker på begge sider, så hele familien får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='3/4')}
 {scene(c, 'hytte-spis-2.jpg', 'Smårutete vinduer med utsikt mot verandaen', ['Lys fra', 'to sider.'], cls='split fl r')}
-{strip(c, 'To soverom og en hems',
-    [('hytte-sov-1.jpg', 'Soverom med dobbeltseng og kommode', 'Soverom 1: dobbeltseng'),
-     ('hytte-sov-2.jpg', 'Soverom med køyeseng og stige', 'Soverom 2: køyeseng'),
+{strip(c, 'Soverom, hems og bad',
+    [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
+     ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
      ('hytte-hems.jpg', 'Hems med rød sovesofa under skråtak i furupanel', 'Hems med sovesofa'),
-     ('hytte-spis-1.jpg', 'Hvitt spisebord i hjørnet med TV på veggen og vinduer på to sider', 'Spiseplass og TV'),
+     ('hytte-bad.jpg', 'Flislagt bad med toalett, servant med skap, speil og vindu', 'Bad'),
      ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
 {duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
@@ -523,18 +525,19 @@ def p_hytte(c):
 {section(f'''<h2 class="rv">Det praktiske</h2>
   <div class="two">
     <div class="panel"><h3>Nøkkeldata</h3><dl class="spec">
-      <dt>Beliggenhet</dt><dd>Grong skisenter {TODO('ADRESSE')}</dd>
+      <dt>Adresse</dt><dd>Dunasetervegen 14, 7870 Grong (ved Grong skisenter)</dd>
       <dt>Soverom</dt><dd>2 + hems</dd>
-      <dt>Sengeplasser</dt><dd>dobbeltseng, køyeseng og sovesofa på hems {TODO('ANTALL MÅ BEKREFTES')}</dd>
-      <dt>Bad</dt><dd>{TODO('DUSJ/WC')}</dd>
-      <dt>Oppvarming</dt><dd>{TODO('MÅ FYLLES INN')}</dd>
-      <dt>Parkering</dt><dd>{TODO('MÅ FYLLES INN')}</dd></dl></div>
+      <dt>Sengeplasser</dt><dd>7: dobbeltseng, køyeseng og sovesofa på hems {TODO('SENGEBREDDER MÅ BEKREFTES')}</dd>
+      <dt>Bad</dt><dd>1 bad med toalett og servant {TODO('DUSJ MÅ BEKREFTES')}</dd>
+      <dt>Oppvarming</dt><dd>Gulvvarme</dd>
+      <dt>Internett og TV</dt><dd>Wifi og TV</dd>
+      <dt>Parkering</dt><dd>Gratis parkering</dd></dl></div>
     <div class="note stack" style="gap:8px"><h3>Dette må du vite</h3><ul class="tick">
       <li>Sengetøy og håndklær må du ta med selv.</li>
       <li>Hytta vaskes etter bruk, slik at den er klar til neste gjest.</li>
       <li>Røyking er ikke tillatt inne.</li>
       <li>Dyr er tillatt.</li>
-      <li>Inn- og utsjekk: {TODO('KLOKKESLETT OG NØKKELBOKS')}</li></ul></div>
+      <li>Selvbetjent innsjekk med kodelås. Tider: {TODO('KLOKKESLETT')}</li></ul></div>
   </div>''', tint=True)}
 {section(f'<h2 class="rv">Leievilkår for hytta</h2><div>{terms}</div>')}
 {scene(c, 'omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', ['Ledige datoer', 'og pris på Airbnb.'], 
