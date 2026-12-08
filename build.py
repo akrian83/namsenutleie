@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bygger namsenutleie.no som statisk nettsted (dist/) og en én-fils forhåndsvisning (preview/index.html)."""
-import os, shutil, html, zipfile
+import os, re, shutil, html, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOMAIN = "https://www.namsenutleie.no"
@@ -46,10 +46,10 @@ PAGES = {
     "vilkar": ("vilkar", "Vilkår"),
 }
 MAIN_NAV = ["", "utleie", "om-oss", "kontakt", "vilkar"]
-SUB_NAV = ["adria-altea-552-pk-galleri", "snoskuter", "henger", "racing-simulator", "hytte"]
+SUB_NAV = ["hytte", "snoskuter", "henger", "adria-altea-552-pk-galleri", "racing-simulator"]
 # Utkast: bygges bare i forhåndsvisningen, ikke på det publiserte nettstedet.
 # Fjern sluggen herfra når siden skal ut. Bildene ligger i utkast-bilder/ (ikke i git) til da.
-DRAFT = {"hytte"}
+DRAFT = set()
 # Sider som åpner med en fullskjerms bildescene (menyen legges over bildet).
 HERO = {"", "adria-altea-552-pk-galleri", "snoskuter", "henger", "racing-simulator", "hytte"}
 
@@ -109,7 +109,7 @@ main .scene .wrap{padding-top:0;padding-bottom:0}
 .tag{font:600 .78rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);max-width:none}
 .price small{font:400 .95rem var(--body);color:var(--muted)}
 .shot{margin:0;aspect-ratio:4/3;background:var(--line);overflow:hidden}
-.shot img{width:100%;height:100%;object-fit:cover}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot.ph{display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:var(--muted);font-size:.9rem;
   background:repeating-linear-gradient(135deg,var(--line) 0 12px,transparent 12px 24px)}
 mark.todo{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:4px;font-size:.85em;font-weight:600}
@@ -312,11 +312,11 @@ def section(inner, tint=False):
 
 
 TILES = [
-    ("adria-altea-552-pk-galleri", "adria-eksterior-1.jpg", "Adria Altea 552 PK campingvogn", "Campingvogn", f"Adria Altea 552 PK · {kr(6500)} per uke"),
+    ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · 4 sengeplasser + hems"),
     ("snoskuter", "snoskuter-hero.jpg", "To Polaris snøskutere i dyp snø", "Snøskuter", f"Polaris SKS og RMK · fra {kr(1990)} per døgn"),
     ("henger", "henger-side.jpg", "Skuter- og varehenger", "Henger", f"Skuter- og varehenger · fra {kr(700)} per døgn"),
     ("racing-simulator", None, "", "Simulator", f"Fullskala rigg · {kr(5500)} inntil 4 døgn"),
-    ("hytte", "hytte-ute-1.jpg", "Mørk tømmerhytte med overbygd veranda", "Hytte", "Ved Grong skisenter · bookes på Airbnb"),
+    ("adria-altea-552-pk-galleri", "adria-eksterior-1.jpg", "Adria Altea 552 PK campingvogn", "Campingvogn", f"Sommerutleie · Adria Altea 552 PK · {kr(6500)} per uke"),
 ]
 
 
@@ -330,13 +330,26 @@ def tiles(c, cur="", heading="Mer å leie"):
 # ---------- Sider ----------
 
 def p_home(c):
+    hytte = c.link("hytte")
     return f"""<main>
-{scene(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø – snøskuter til leie i Overhalla', ['Utstyr til tur', 'og transport,', 'hele året.'], h='h1', eager=True,
-       sub='Lei campingvogn, snøskuter, henger og racing-simulator i Overhalla og Namdalen.',
-       cta=f'<a class="btn" href="{c.link("utleie")}">Se utstyr</a>')}
-{scene(c, 'adria-eksterior-4.jpg', 'Campingvogn koblet til bil, klar for tur', ['Book på nett.', 'Hent i Overhalla.'], cls='half r',
-       sub='Velg utstyr, sjekk ledige datoer og betal. Resten gjør vi klart.')}
-{tiles(c, heading='Dette kan du leie')}
+{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
+       sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, gulvvarme og plass til hunden.',
+       cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'))}
+{facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Dyr', 'er velkomne')])}
+{scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
+       sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
+{strip(c, 'Inne i hytta', [
+    ('hytte-stue-1.jpg', 'Stue med hjørnesofa, salongbord og dører inn til soverommene', 'Stue med hjørnesofa'),
+    ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
+    ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
+    ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng'),
+    ('hytte-hems.jpg', 'Hems med rød sovesofa under skråtak i furupanel', 'Hems med sovesofa')],
+    text=f'Ta med eget sengetøy. Innsjekk kl. 14, utsjekk kl. 11. <a href="{hytte}">Alt om hytta</a>.')}
+{duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
+     f'<p>Lei snøskuter og skuterhenger hos oss i Overhalla, og kjør i merkede løyper rundt Grong. Pakke med skuter og henger er ca. 10{NB}% rimeligere enn å leie hver for seg.</p>',
+     tag='Vinter', flip=True, ratio='4/3',
+     extra=f'<div class="row"><a class="btn" href="{c.link("snoskuter")}">Se snøskuterne</a><a class="btn ghost" href="{c.link("henger")}">Se hengeren</a></div>')}
+{tiles(c, heading='Mer å leie')}
 </main>"""
 
 
@@ -434,83 +447,119 @@ def TODO(t):
     return f'<mark class="todo">[{t}]</mark>'
 
 
-AIRBNB_HYTTE = "https://www.airbnb.no/"  # byttes til lenken til hytteannonsen
+AIRBNB_HYTTE = ""  # Lim inn lenken til Airbnb-annonsen når den er aktiv igjen. Tom = knappene blir «Send forespørsel» på e-post.
+HYTTE_MAIL = "mailto:post@namsenutleie.no?subject=Foresp%C3%B8rsel%20hytte%20Grong"
 
-HYTTE_TERMS = [
-    ("Bestilling og betaling", [
-        "Hytta bestilles og betales gjennom Airbnb. Pris, betaling, avbestilling og refusjon følger reglene som står i annonsen på Airbnb.",
-        "Den som bestiller er ansvarlig leietaker og skal selv bo i hytta under oppholdet.",
-        f"Antall gjester skal ikke overstige det som er oppgitt i bestillingen. {TODO('MAKS ANTALL GJESTER')}"]),
-    ("Innsjekk og utsjekk", [
-        f"Innsjekk fra kl. {TODO('KLOKKESLETT')}, utsjekk innen kl. {TODO('KLOKKESLETT')}.",
-        "Hytta har selvbetjent innsjekk. Praktisk informasjon sendes i Airbnb før ankomst.",
-        "Forsinket utsjekk som hindrer neste gjest eller klargjøring, kan bli belastet."]),
-    ("Sengetøy og håndklær", [
-        "Leietaker tar med eget sengetøy og egne håndklær. Dyner og puter finnes i hytta.",
-        "Av hygieniske grunner skal senger ikke brukes uten sengetøy."]),
-    ("Rengjøring ved avreise", [
-        "Hytta skal vaskes etter bruk, slik at den er klar til neste gjest: gulv, kjøkken, bad og overflater rengjøres, oppvask tas, og søppel tas med eller kastes i anvist container.",
-        f"Vaskes ikke hytta tilfredsstillende, belastes et rengjøringsgebyr. {TODO('BELØP')}"]),
-    ("Røyking, dyr og ro", [
-        "Røyking er ikke tillatt inne i hytta.",
-        "Dyr er tillatt. Dyr skal ikke ligge i senger eller sofa, og hår og spor etter dyr fjernes før avreise.",
-        "Ta hensyn til naboene. Fest og arrangementer er ikke tillatt uten avtale."]),
-    ("Ansvar og skader", [
-        "Leietaker er ansvarlig for hytta og inventaret i leieperioden og erstatter skader og tap som skyldes uaktsomhet.",
-        "Skader og mangler meldes til utleier så snart de oppdages.",
-        "Utleier er ikke ansvarlig for forhold utenfor utleiers kontroll, som strømbrudd, vær eller stengte veier og skianlegg."]),
-    ("Brannsikkerhet", [
-        "Gjør deg kjent med røykvarslere, slokkeutstyr og rømningsveier ved ankomst.",
-        "Levende lys skal ikke forlates uten tilsyn."]),
-    ("Kontakt", [
-        "Utleier er Namsen Utleie, AKRI Holding AS. Henvendelser om oppholdet sendes i Airbnb, eller til post@namsenutleie.no og +47 95 94 68 55."]),
-]
 
+def hytte_book(cls=""):
+    k = f' {cls}' if cls else ""
+    if AIRBNB_HYTTE:
+        return f'<a class="btn{k}" href="{AIRBNB_HYTTE}">Se pris og book på Airbnb</a>'
+    return f'<a class="btn{k}" href="{HYTTE_MAIL}">Send forespørsel</a>'
+
+
+def _bestilling():
+    if AIRBNB_HYTTE:
+        return ["Hytta bestilles og betales gjennom Airbnb. Pris, betaling, avbestilling og refusjon følger reglene som står i annonsen på Airbnb."]
+    return ["Hytta bestilles ved å sende en forespørsel på e-post eller telefon. Bestillingen er bindende når utleier har bekreftet den.",
+            f"Pris, betaling og avbestilling avtales ved bestilling. {TODO('FYLL INN: AVBESTILLINGSREGLER FOR HYTTA')}"]
+
+
+def hytte_terms():
+    return [
+        ("Bestilling og betaling", _bestilling() + [
+            "Den som bestiller er ansvarlig leietaker og skal selv bo i hytta under oppholdet.",
+            "Hytta har fire faste sengeplasser og en sovesofa på hemsen. Antall gjester skal ikke overstige det som er avtalt ved bestilling."]),
+        ("Innsjekk og utsjekk", [
+            "Innsjekk fra kl. 14, utsjekk innen kl. 11. På søndager er utsjekk innen kl. 16 og innsjekk fra kl. 18.",
+            "Hytta har selvbetjent innsjekk med kodelås. Koden og praktisk informasjon sendes før ankomst.",
+            "Forsinket utsjekk som hindrer neste gjest eller klargjøring, kan bli belastet."]),
+        ("Sengetøy og håndklær", [
+            "Leietaker tar med eget sengetøy og egne håndklær.",
+            "Av hygieniske grunner skal senger ikke brukes uten sengetøy."]),
+        ("Rengjøring ved avreise", [
+            "Hytta skal vaskes etter bruk, slik at den er klar til neste gjest: gulv, kjøkken, bad og overflater rengjøres, oppvask tas, og avfall kastes i hytterenovasjonen ved E6.",
+            f"Vaskes ikke hytta tilfredsstillende, belastes et rengjøringsgebyr. {TODO('FYLL INN: BELØP')}"]),
+        ("Røyking, dyr, lading og ro", [
+            "Røyking er ikke tillatt i hytta.",
+            "Dyr er tillatt. Dyr skal ikke ligge i senger eller sofa, og hår og spor etter dyr fjernes før avreise.",
+            "Lading av elbil er ikke tillatt.",
+            "Ta hensyn til naboene. Fest og arrangementer er ikke tillatt uten avtale."]),
+        ("Ansvar og skader", [
+            "Leietaker er ansvarlig for hytta og inventaret i leieperioden og erstatter skader og tap som skyldes uaktsomhet.",
+            "Skader og mangler meldes til utleier så snart de oppdages.",
+            "Utleier er ikke ansvarlig for forhold utenfor utleiers kontroll, som strømbrudd, vær eller stengte veier og skianlegg."]),
+        ("Brannsikkerhet", [
+            "Gjør deg kjent med røykvarslere, slokkeutstyr og rømningsveier ved ankomst.",
+            "Levende lys skal ikke forlates uten tilsyn."]),
+        ("Kontakt", [
+            "Utleier er Namsen Utleie, AKRI Holding AS. Henvendelser om oppholdet sendes til post@namsenutleie.no eller +47 95 94 68 55."]),
+    ]
 
 
 def p_hytte(c):
     terms = "".join(acc(f"{i}. {h}", f'<ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul>')
-                    for i, (h, items) in enumerate(HYTTE_TERMS, 1))
-    airbnb = book(AIRBNB_HYTTE, 'Se pris og book på Airbnb')
+                    for i, (h, items) in enumerate(hytte_terms(), 1))
+    pris = 'Pris og ledige datoer finner du på Airbnb.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
     return f"""<main>
-{scene(c, 'hytte-ute-1.jpg', 'Mørk tømmerhytte med hvite vinduer og overbygd veranda', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
-       sub='Tømmerhytte med to soverom og hems, kort vei til bakken og skistua. Pris og ledige datoer finner du på Airbnb.',
-       cta=airbnb + ' ' + TODO('AIRBNB-LENKE MANGLER'))}
-{scene(c, 'hytte-ute-2.jpg', 'Gavlveggen på hytta med vindu i første etasje og på hemsen', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
-{facts([('2', 'soverom'), ('1', 'hems'), (TODO('ANTALL'), 'sengeplasser'), ('1', 'overbygd veranda')])}
+{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
+       sub=f'Tømmerhytte med to soverom og hems, kort vei til bakken. Alpint, langrenn og snøskuter i samme område. {pris}',
+       cta=hytte_book())}
+{scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
+{facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Dyr', 'er velkomne')])}
+{scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
+       sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
 {duo(c, 'hytte-stue-1.jpg', 'Stue med hjørnesofa, salongbord og dører inn til soverommene', 'Samles i stua',
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue')}
 {scene(c, 'hytte-stue-2.jpg', 'Hjørnesofa mot brun panelvegg under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
-{duo(c, 'hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, vask og platetopp', 'Lag maten sammen',
-     f'<p>Kjøkken med platetopp og vask, og spisebordet like ved. {TODO("UTSTYR MÅ BEKREFTES: OPPVASKMASKIN, KAFFEMASKIN OSV.")}</p>', tag='Kjøkken', flip=True)}
-{scene(c, 'hytte-spis-2.jpg', 'Smårutete vinduer med utsikt mot verandaen', ['Lys fra', 'to sider.'], cls='split fl r')}
-{strip(c, 'To soverom og en hems',
-    [('hytte-sov-1.jpg', 'Soverom med dobbeltseng og kommode', 'Soverom 1: dobbeltseng'),
-     ('hytte-sov-2.jpg', 'Soverom med køyeseng og stige', 'Soverom 2: køyeseng'),
+{duo(c, 'hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, mørk benkeplate, innebygd stekeovn, platetopp og vask under vinduet', 'Lag maten sammen',
+     '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
+{duo(c, 'hytte-spis-3.jpg', 'Hvitt spisebord med to benker foran vinduet i stua', 'Plass rundt bordet',
+     '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='3/4')}
+{strip(c, 'Soverom, hems og bad',
+    [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
+     ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
      ('hytte-hems.jpg', 'Hems med rød sovesofa under skråtak i furupanel', 'Hems med sovesofa'),
-     ('hytte-spis-1.jpg', 'Hvitt spisebord i hjørnet med TV på veggen og vinduer på to sider', 'Spiseplass og TV'),
+     ('hytte-bad.jpg', 'Flislagt bad med toalett, servant med skap, speil og vindu', 'Bad'),
      ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
+{duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
+     '<p>Verandaen er overbygd, med stoler og bord. Her kan du sitte ute også når det snør.</p>', tag='Veranda', flip=True, ratio='3/4')}
+{duo(c, 'omr-skuterlopa.jpg', 'Snøskuterløype gjennom snødekt granskog en solskinnsdag, sett fra førersetet', 'Ut i skogen på skuter',
+     '<p>Lei snøskuter og henger hos Namsen Utleie og opplev skogen og fjellet rundt Grong. Kjør i merkede løyper, og følg reglene for snøskuterkjøring.</p>',
+     tag='Snøskuter', ratio='3/4', extra=f'<div class="row"><a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a></div>')}
+{strip(c, 'Rundt hytta',
+    [('omr-skistua-kveld.jpg', 'Skianlegget en vinterkveld med flomlys og snøproduksjon i bakken', 'Snøproduksjon ved skistua', '4/3'),
+     ('omr-grillhytte.jpg', 'Grillhytte med snø på taket, med flomlyst bakke i bakgrunnen', 'Grillhytte ved bakken'),
+     ('omr-fjell.jpg', 'Snødekt snaufjell med lav vintersol og skyer', 'Snaufjellet over skoggrensa', '4/3'),
+     ('omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', 'Bakken i skumringen', '4/3'),
+     ('omr-preparering.jpg', 'Tråkkemaskin i en nypreparert bakke mellom snødekte trær, sett fra lufta', 'Nypreparert bakke', '4/3'),
+     ('omr-skog.jpg', 'Vintersol mellom høye furutrær i snødekt skog', 'Vintersol i skogen'),
+     ('omr-bu.jpg', 'Gammel værbitt bu med snø på taket og utsikt over dalen', 'Gammel bu i fjellet'),
+     ('omr-hyttefelt.jpg', 'Hytter med snø på takene en vinterkveld, sett fra lufta', 'Hyttefelt en vinterkveld', '4/3'),
+     ('omr-anlegg.jpg', 'Skianlegget med parkering, heis og hytter sett fra lufta', 'Skianlegget fra lufta', '4/3')],
+    text='Bildene er fra området rundt Grong skisenter.')}
 {section(f'''<h2 class="rv">Det praktiske</h2>
   <div class="two">
     <div class="panel"><h3>Nøkkeldata</h3><dl class="spec">
-      <dt>Beliggenhet</dt><dd>Grong skisenter {TODO('ADRESSE')}</dd>
+      <dt>Adresse</dt><dd>Dunasetervegen 14, 7870 Grong (ved Grong skisenter)</dd>
       <dt>Soverom</dt><dd>2 + hems</dd>
-      <dt>Sengeplasser</dt><dd>dobbeltseng, køyeseng og sovesofa på hems {TODO('ANTALL MÅ BEKREFTES')}</dd>
-      <dt>Bad</dt><dd>{TODO('DUSJ/WC')}</dd>
-      <dt>Oppvarming</dt><dd>{TODO('MÅ FYLLES INN')}</dd>
-      <dt>Parkering</dt><dd>{TODO('MÅ FYLLES INN')}</dd></dl></div>
+      <dt>Sengeplasser</dt><dd>4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
+      <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
+      <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr</dd>
+      <dt>Inn / ut</dt><dd>Inn kl. 14, ut kl. 11 (søndag: ut 16, inn 18)</dd></dl></div>
     <div class="note stack" style="gap:8px"><h3>Dette må du vite</h3><ul class="tick">
       <li>Sengetøy og håndklær må du ta med selv.</li>
       <li>Hytta vaskes etter bruk, slik at den er klar til neste gjest.</li>
-      <li>Røyking er ikke tillatt inne.</li>
+      <li>Røyking er ikke tillatt.</li>
       <li>Dyr er tillatt.</li>
-      <li>Inn- og utsjekk: {TODO('KLOKKESLETT OG NØKKELBOKS')}</li></ul></div>
+      <li>Lading av elbil er ikke tillatt.</li>
+      <li>Selvbetjent innsjekk med kodelås.</li></ul></div>
   </div>''', tint=True)}
 {section(f'<h2 class="rv">Leievilkår for hytta</h2><div>{terms}</div>')}
-{scene(c, 'hytte-ute-1.jpg', 'Mørk tømmerhytte med hvite vinduer og overbygd veranda', ['Ledige datoer', 'og pris på Airbnb.'], cls='split fl', 
+{scene(c, 'omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', ['Klar for', 'en vinterhelg?'],
        sub='Kombiner hytteturen med snøskuter og henger fra Namsen Utleie.',
-       cta=airbnb + f'<a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a>')}
+       cta=hytte_book() + f'<a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a>')}
 {tiles(c, 'hytte')}
 </main>"""
 
@@ -706,9 +755,10 @@ def p_utleie(c):
          f"{kr(5500)} <small>inntil 4 døgn</small>"),
     ]
     if c.live("hytte"):
-        rows.append(("hytte", "hytte-ute-1.jpg", "Mørk tømmerhytte med hvite vinduer og overbygd veranda",
-                     "Hytte ved Grong skisenter", "Hytte med to soverom og hems, kort vei til bakken og skistua.",
-                     "Pris på Airbnb <small>varierer med sesong</small>"))
+        rows.insert(0, ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda",
+                     "Hytte ved Grong skisenter", "Tømmerhytte med to soverom og hems, fire sengeplasser og sovesofa. Kort vei til bakken.",
+                     "Pris <small>etter avtale</small>"))
+    rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
         f'<article class="card">{c.img(f, alt) if f else ""}<div class="body"><h2>{t}</h2><p>{d}</p><p class="price">{pr}</p>'
         f'<a class="btn" href="{c.link(s)}">Se detaljer og book</a></div></article>' for s, f, alt, t, d, pr in rows)
@@ -770,14 +820,16 @@ def p_vilkar(c):
 BODY = {"": p_home, "utleie": p_utleie, "adria-altea-552-pk-galleri": p_vogn, "snoskuter": p_skuter, "henger": p_henger, "hytte": p_hytte,
         "racing-simulator": p_sim, "om-oss": p_om, "kontakt": p_kontakt, "vilkar": p_vilkar}
 
+OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snoskuter": "snoskuter-hero.jpg", "henger": "henger-side.jpg"}
+
 META = {
-    "": ("Lei campingvogn, snøskuter og henger i Overhalla | Namsen Utleie", "Lei campingvogn, snøskuter, henger og racing-simulator hos Namsen Utleie i Overhalla. Book på nett og hent utstyret i Overhalla."),
+    "": ("Hytte til leie ved Grong skisenter | Namsen Utleie", "Lei tømmerhytte ved Grong skisenter, med fire sengeplasser og sovesofa på hems. Snøskuter, henger og campingvogn fra Namsen Utleie i Overhalla."),
     "utleie": ("Utleie | Namsen Utleie", "Utleie av campingvogn, snøskuter, henger og racing-simulator i Overhalla og Namdalen."),
     "adria-altea-552-pk-galleri": ("Adria Altea 552 m/3 køyer | Namsen Utleie", "Lei Adria Altea 552 PK. Moderne og komfortabel campingvogn med praktiske løsninger for ferie og helgeturer."),
     "snoskuter": ("Snøskuter | Namsen Utleie", "Lei Polaris snøskuter i Overhalla. Enkeltvis eller som pakke med henger."),
     "henger": ("Henger | Namsen Utleie", "Lei lukket henger for snøskuter og varer i Overhalla."),
     "racing-simulator": ("Racing-simulator | Namsen Utleie", "Lei profesjonell racing-simulator med Fanatec-utstyr og tre skjermer."),
-    "hytte": ("Hytte ved Grong skisenter | Namsen Utleie", "Lei hytte med to soverom og hems ved Grong skisenter."),
+    "hytte": ("Hytte ved Grong skisenter | Namsen Utleie", "Lei tømmerhytte i Dunasetervegen 14 ved Grong skisenter. To soverom og hems, fire sengeplasser og sovesofa, gulvvarme. Dyr er tillatt."),
     "om-oss": ("Om oss | Namsen Utleie", "Namsen Utleie er et lokalt utleiefirma i Namdalen, drevet av AKRI Holding AS."),
     "kontakt": ("Kontakt | Namsen Utleie", "Kontakt Namsen Utleie på e-post eller telefon."),
     "vilkar": ("Vilkår | Namsen Utleie", "Vilkår for utleie hos Namsen Utleie."),
@@ -800,7 +852,7 @@ def header(c, cur):
 def footer(c):
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="stack"><a class="mark" href="{c.link('')}">Namsen <span>Utleie</span></a>
-    <p>Din lokale utleie av campingvogn, snøskuter, henger og racing-simulator i Namdalen.</p>
+    <p>Hytte ved Grong skisenter, og utleie av snøskuter, henger, campingvogn og racing-simulator i Namdalen.</p>
     <p>© 2026 Namsen Utleie (AKRI Holding AS). Alle rettigheter reservert.</p></div>
   <div class="stack"><h2>Kontakt oss</h2>
     <address>Namsen Utleie (AKRI Holding AS)<br>Svalivegen 84, 7863 Overhalla<br>
@@ -829,10 +881,11 @@ def build_site():
 <title>{title}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/adria-eksterior-1.jpg">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/{OG_IMG.get(slug, 'adria-eksterior-1.jpg')}">
 {FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
 <body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}</body></html>
 """
+        doc = re.sub(r'\s*<mark class="todo">.*?</mark>', '', doc)  # gule utfyllingsfelt vises bare i forhåndsvisningen
         d = os.path.join(dist, slug)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
@@ -878,7 +931,7 @@ def build_preview():
 .js .view{{display:none}} .js .view.on{{display:block}} .view{{position:relative}}
 .banner{{background:var(--signal);color:#fff;font-size:.9rem;padding:8px 20px;text-align:center}}
 </style></head>
-<body><div class="banner">Forhåndsvisning. Hyttesiden er et utkast og er ikke publisert. Gule felt må fylles inn.</div>
+<body><div class="banner">Forhåndsvisning, ikke publisert. Gule felt må fylles inn.</div>
 {views}{footer(c)}
 <script>
 (function(){{
