@@ -596,7 +596,6 @@ def p_hytte_info():
         ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
         ("Sengeplasser", "4 faste sengeplasser, pluss sovesofa på hemsen."),
-        ("Bad", TODO("DUSJ/WC")),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke forstyrr naboene.</li>'
@@ -612,8 +611,7 @@ def p_hytte_info():
         ("Utleier", 'Namsen Utleie · <a href="tel:+4795946855">+47 95 94 68 55</a> · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>'),
         ("Bestilling", "Pris, betaling og avbestilling følger bestillingen på Airbnb."),
         ("Skader", "Meld fra til utleier med en gang."),
-    ]) + ('<div class="nod"><b>Nødnumre:</b> Brann 110 · Politi 112 · Ambulanse 113 · Legevakt <a href="tel:116117">116 117</a><br>'
-          f'Brannslukker: {TODO("PLASSERING")} · Hovedbryter strøm: {TODO("PLASSERING")} · Hovedkran vann: {TODO("PLASSERING")}</div>')
+    ]) + ('<div class="nod"><b>Nødnumre:</b> Brann 110 · Politi 112 · Ambulanse 113 · Legevakt <a href="tel:116117">116 117</a></div>')
     nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [("kort", "Kort fortalt"), ("ankomst", "Ankomst"), ("hytta", "Hytta"),
                                                          ("regler", "Husregler"), ("avreise", "Avreise"), ("kontakt", "Kontakt")])
     return (f'<div class="gtop"><div class="wrap"><h1>Velkommen til hytta</h1><p>Praktisk informasjon før og under oppholdet.</p></div></div>'
