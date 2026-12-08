@@ -522,6 +522,7 @@ HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
 WIFI_NETT = "Dunasetervegen14"
 WIFI_PASS = ""  # Står oppgitt på hytta. Skal ikke inn her: repoet er offentlig.
+UTSJEKK_SKJEMA = ""  # Lenke til Google Skjema. Når satt, sender /hytte/utsjekk/ gjestene dit.
 UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
 UTSJEKK_OPPGAVER = [
     "Gulv støvsugd og vasket",
@@ -626,6 +627,10 @@ def p_hytte_info():
 
 
 def p_hytte_utsjekk():
+    if UTSJEKK_SKJEMA:
+        return (f'<meta http-equiv="refresh" content="0; url={UTSJEKK_SKJEMA}">'
+                '<div class="gtop"><div class="wrap"><h1>Utsjekk</h1><p>Du sendes videre til skjemaet.</p></div></div>'
+                f'<main>{section(f"<p><a class=\"btn\" href=\"{UTSJEKK_SKJEMA}\">Åpne utsjekkskjemaet</a></p>")}</main>')
     def cb(n, v):
         return f'<label class="cb"><input type="checkbox" name="{n}" value="{html.escape(v)}"> {v}</label>'
     takk = DOMAIN + "/hytte/utsjekk/takk/"
