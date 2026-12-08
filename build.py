@@ -515,6 +515,155 @@ def p_hytte(c):
 </main>"""
 
 
+# ---------- Skjulte gjestesider for hytta ----------
+# Bygges til /hytte/info/ og /hytte/utsjekk/. Ikke i menyen, ikke i sitemap, og merket noindex.
+# Gjestene får lenken etter bestilling.
+HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
+HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
+WIFI_NETT = "Dunasetervegen14"
+WIFI_PASS = ""  # Fylles inn når det er avklart. Repoet er offentlig, så passordet blir synlig der.
+UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
+UTSJEKK_OPPGAVER = [
+    "Gulv støvsugd og vasket",
+    "Bad og toalett vasket",
+    "Kjøkken ryddet, oppvask tatt og benker tørket av",
+    "Kjøleskap tømt og tørket av",
+    "Avfall tatt med og kastet i hytterenovasjonen ved E6",
+    "Senger avrevet, eget sengetøy og håndklær tatt med",
+    "Vinduer lukket",
+    "Døra låst med kodelåsen",
+]
+UTSJEKK_VARER = ["Zalo", "Oppvasktabletter", "Toalettpapir", "Kluter", "Våtmopper", "Tørrmopper", "Jif-spray"]
+
+GJEST_CSS = """
+.gh{background:var(--deep);color:var(--on-deep);padding:22px 0}
+.gh .mark{color:var(--on-deep)}
+.gtop{background:var(--brand);color:#fff;padding:40px 0 34px}
+.gtop h1{margin:0 0 6px;color:#fff}.gtop p{margin:0;opacity:.9}
+.gnav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.gnav a{display:inline-block;padding:12px 10px;font-weight:600;text-decoration:none;color:var(--brand)}
+.gform fieldset{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 18px;background:var(--paper)}
+.gform legend{font-weight:700;padding:0 6px}
+.gform label.cb{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.gform label.cb:last-of-type{border-bottom:0}
+.gform input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--brand)}
+.gform label.f{display:block;font-weight:600;margin:12px 0 4px}
+.gform input[type=text],.gform input[type=date],.gform input[type=tel],.gform textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.gform textarea{min-height:90px}
+.gform button{width:100%;cursor:pointer;border:0}
+.nod{background:#fff4e0;border-radius:10px;padding:14px 16px}
+.hp{display:none}
+"""
+
+
+def _gjest_doc(title, body):
+    return f"""<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><title>{title} | Namsen Utleie</title>
+{FONTS}<link rel="stylesheet" href="{BASE}/style.css"><style>{GJEST_CSS}</style></head>
+<body><div class="gh"><div class="wrap"><a class="mark" href="{BASE}/">Namsen <span>Utleie</span></a></div></div>
+{body}
+<footer class="site-foot"><div class="wrap"><p>Namsen Utleie (AKRI Holding AS) · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a> · <a href="tel:+4795946855">+47 95 94 68 55</a></p>
+<p>Denne siden er for gjester med bekreftet bestilling.</p></div></footer></body></html>
+"""
+
+
+def _spec(rows):
+    return '<dl class="spec">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+
+
+def p_hytte_info():
+    if WIFI_PASS:
+        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: <b>{WIFI_PASS}</b>"
+    else:
+        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: {TODO('PASSORD')}"
+    kort = _spec([
+        ("Adresse", f'{HYTTE_ADR} · <a href="{HYTTE_KART}">Åpne i kart</a>'),
+        ("Innsjekk", "Fra kl. 14. Søndager fra kl. 18."),
+        ("Utsjekk", "Innen kl. 11. Søndager innen kl. 16."),
+        ("Nøkkel", "Kodelås på døra. Koden får du tilsendt før ankomst."),
+        ("Wifi", wifi),
+        ("Ta med", "Sengetøy og håndklær."),
+    ])
+    ankomst = _spec([
+        ("Parkering", "Bruk parkeringsplassen rett overfor hytta. Er den full, kan du parkere rett foran hytta, men la det være plass til brøyting."),
+        ("Elbil", "Det er ikke tillatt å lade elbil fra hytta."),
+    ])
+    hytta = _spec([
+        ("Oppvarming", "Elektrisk oppvarming, med vannbåren gulvvarme i de fleste gulv."),
+        ("Kjøkken", "Basis kjøkkenutstyr er på plass."),
+        ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
+        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
+        ("Sengeplasser", TODO("ANTALL")),
+        ("Bad", TODO("DUSJ/WC")),
+    ])
+    regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
+              '<li>Vis vanlig god oppførsel, og ikke forstyrr naboene.</li>'
+              '<li>Dyr er tillatt, men skal ikke ligge i senger eller sofa.</li>'
+              '<li>Det er ikke tillatt å lade elbil fra hytta.</li>'
+              '<li>Levende lys skal ikke forlates uten tilsyn.</li></ul>')
+    avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
+               '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
+               '<p><b>Fyll ut utsjekkskjemaet til slutt.</b> Der krysser du av for det du har gjort og for basisvarer som mangler, '
+               'så vi rekker å fylle på til neste gjest.</p>'
+               f'<p><a class="btn" href="{BASE}/hytte/utsjekk/">Gå til utsjekkskjemaet</a></p>')
+    kontakt = _spec([
+        ("Utleier", 'Namsen Utleie · <a href="tel:+4795946855">+47 95 94 68 55</a> · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>'),
+        ("Bestilling", "Pris, betaling og avbestilling følger bestillingen på Airbnb."),
+        ("Skader", "Meld fra til utleier med en gang."),
+    ]) + ('<div class="nod"><b>Nødnumre:</b> Brann 110 · Politi 112 · Ambulanse 113 · Legevakt <a href="tel:116117">116 117</a><br>'
+          f'Brannslukker: {TODO("PLASSERING")} · Hovedbryter strøm: {TODO("PLASSERING")} · Hovedkran vann: {TODO("PLASSERING")}</div>')
+    nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [("kort", "Kort fortalt"), ("ankomst", "Ankomst"), ("hytta", "Hytta"),
+                                                         ("regler", "Husregler"), ("avreise", "Avreise"), ("kontakt", "Kontakt")])
+    return (f'<div class="gtop"><div class="wrap"><h1>Velkommen til hytta</h1><p>Praktisk informasjon før og under oppholdet.</p></div></div>'
+            f'<nav class="gnav" aria-label="Innhold"><div class="wrap">{nav}</div></nav><main>'
+            + section('<h2 id="kort">Kort fortalt</h2>' + kort, tint=True)
+            + section('<h2 id="ankomst">Ankomst og parkering</h2>' + ankomst)
+            + section('<h2 id="hytta">På hytta</h2>' + hytta, tint=True)
+            + section('<h2 id="regler">Husregler</h2>' + regler)
+            + section('<h2 id="avreise">Før avreise</h2>' + avreise, tint=True)
+            + section('<h2 id="kontakt">Kontakt og nødsituasjoner</h2>' + kontakt)
+            + '</main>')
+
+
+def p_hytte_utsjekk():
+    def cb(n, v):
+        return f'<label class="cb"><input type="checkbox" name="{n}" value="{html.escape(v)}"> {v}</label>'
+    takk = DOMAIN + "/hytte/utsjekk/takk/"
+    form = (f'<form class="gform" action="https://formsubmit.co/{UTSJEKK_EPOST}" method="POST" enctype="multipart/form-data">'
+            '<input type="hidden" name="_subject" value="Utsjekk hytte Dunasetervegen 14">'
+            f'<input type="hidden" name="_next" value="{takk}">'
+            '<input type="hidden" name="_template" value="table">'
+            '<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">'
+            '<fieldset><legend>Om oppholdet</legend>'
+            '<label class="f" for="navn">Navn</label><input type="text" id="navn" name="Navn" required autocomplete="name">'
+            '<label class="f" for="tlf">Telefon</label><input type="tel" id="tlf" name="Telefon" autocomplete="tel">'
+            '<label class="f" for="fra">Ankomst</label><input type="date" id="fra" name="Ankomst" required>'
+            '<label class="f" for="til">Avreise</label><input type="date" id="til" name="Avreise" required></fieldset>'
+            '<fieldset><legend>Dette er gjort før avreise</legend>' + "".join(cb("Utført", x) for x in UTSJEKK_OPPGAVER) + '</fieldset>'
+            '<fieldset><legend>Dette mangler eller er nesten tomt</legend>' + "".join(cb("Mangler", x) for x in UTSJEKK_VARER)
+            + '<label class="f" for="annet">Annet som mangler</label><input type="text" id="annet" name="Mangler (annet)"></fieldset>'
+            '<fieldset><legend>Feil, skader eller annet</legend>'
+            '<label class="f" for="skader">Er noe ødelagt eller ikke i orden?</label><textarea id="skader" name="Feil og skader"></textarea>'
+            '<label class="f" for="bilde">Bilde (valgfritt)</label><input type="file" id="bilde" name="Bilde" accept="image/*">'
+            '<label class="f" for="komm">Andre kommentarer</label><textarea id="komm" name="Kommentar"></textarea></fieldset>'
+            '<button class="btn" type="submit">Send utsjekk</button></form>')
+    return (f'<div class="gtop"><div class="wrap"><h1>Utsjekk</h1><p>Hytta i {HYTTE_ADR}. Det tar under ett minutt.</p></div></div>'
+            f'<main>{section(form)}</main>')
+
+
+def p_hytte_takk():
+    return ('<div class="gtop"><div class="wrap"><h1>Takk!</h1><p>Utsjekken er mottatt.</p></div></div>'
+            f'<main>{section("<p>Takk for at du tok vare på hytta. God tur hjem!</p>")}</main>')
+
+
+GJEST_SIDER = {
+    "hytte/info": ("Gjesteinfo hytte", p_hytte_info),
+    "hytte/utsjekk": ("Utsjekk hytte", p_hytte_utsjekk),
+    "hytte/utsjekk/takk": ("Takk", p_hytte_takk),
+}
+
+
 def p_sim(c):
     return f"""<main>
 {scene(c, None, '', ['Racing-simulator', 'til leie'], h='h1', eager=True, cls='half', tag='Simulator',
@@ -689,6 +838,11 @@ def build_site():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(doc)
+    for slug, (title, fn) in GJEST_SIDER.items():
+        d = os.path.join(dist, slug)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write(_gjest_doc(title, fn()))
     with open(os.path.join(dist, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
