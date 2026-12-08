@@ -521,7 +521,7 @@ def p_hytte(c):
 HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
 WIFI_NETT = "Dunasetervegen14"
-WIFI_PASS = ""  # Fylles inn når det er avklart. Repoet er offentlig, så passordet blir synlig der.
+WIFI_PASS = ""  # Står oppgitt på hytta. Skal ikke inn her: repoet er offentlig.
 UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
 UTSJEKK_OPPGAVER = [
     "Gulv støvsugd og vasket",
@@ -576,13 +576,14 @@ def p_hytte_info():
     if WIFI_PASS:
         wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: <b>{WIFI_PASS}</b>"
     else:
-        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: {TODO('PASSORD')}"
+        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passordet står oppgitt på hytta."
     kort = _spec([
         ("Adresse", f'{HYTTE_ADR} · <a href="{HYTTE_KART}">Åpne i kart</a>'),
         ("Innsjekk", "Fra kl. 14. Søndager fra kl. 18."),
         ("Utsjekk", "Innen kl. 11. Søndager innen kl. 16."),
         ("Nøkkel", "Kodelås på døra. Koden får du tilsendt før ankomst."),
         ("Wifi", wifi),
+        ("Sengeplasser", "4 faste, pluss sovesofa på hemsen."),
         ("Ta med", "Sengetøy og håndklær."),
     ])
     ankomst = _spec([
@@ -594,7 +595,7 @@ def p_hytte_info():
         ("Kjøkken", "Basis kjøkkenutstyr er på plass."),
         ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
-        ("Sengeplasser", TODO("ANTALL")),
+        ("Sengeplasser", "4 faste sengeplasser, pluss sovesofa på hemsen."),
         ("Bad", TODO("DUSJ/WC")),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
