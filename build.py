@@ -378,7 +378,7 @@ def p_home(c):
     hytte = c.link("hytte")
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
-       sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
+       sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
@@ -494,7 +494,7 @@ def TODO(t):
     return f'<mark class="todo">[{t}]</mark>'
 
 
-AIRBNB_HYTTE = ""  # Lim inn lenken til Airbnb-annonsen når den er aktiv igjen. Tom = knappene blir «Send forespørsel» på e-post.
+AIRBNB_HYTTE = "https://www.airbnb.no/rooms/1830544246660846177"  # Lim inn lenken til Airbnb-annonsen når den er aktiv igjen. Tom = knappene blir «Send forespørsel» på e-post.
 HYTTE_MAIL = "mailto:post@namsenutleie.no?subject=Foresp%C3%B8rsel%20hytte%20Grong"
 
 
@@ -507,7 +507,7 @@ def hytte_book(cls=""):
 
 def _bestilling():
     if AIRBNB_HYTTE:
-        return ["Hytta bestilles og betales gjennom Airbnb. Pris, betaling, avbestilling og refusjon følger reglene som står i annonsen på Airbnb."]
+        return ["Hytta bestilles og betales gjennom Airbnb. Pris, betaling, avbestilling og refusjon følger reglene som står i annonsen på Airbnb.", 'Du kan også kontakte oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.']
     return ["Hytta bestilles ved å sende en forespørsel på e-post eller telefon. Bestillingen er bindende når utleier har bekreftet den.",
             f"Pris, betaling og avbestilling avtales ved bestilling. {TODO('FYLL INN: AVBESTILLINGSREGLER FOR HYTTA')}"]
 
@@ -547,7 +547,7 @@ def hytte_terms():
 def p_hytte(c):
     terms = "".join(acc(f"{i}. {h}", f'<ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul>')
                     for i, (h, items) in enumerate(hytte_terms(), 1))
-    pris = 'Pris og ledige datoer finner du på Airbnb.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
+    pris = 'Pris og ledige datoer finner du på Airbnb. Du kan også kontakte oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
        sub=f'Tømmerhytte med to soverom og hems, kort vei til bakken. Alpint, langrenn og snøskuter i samme område. {pris}',
@@ -605,7 +605,7 @@ def p_hytte(c):
   </div>''', tint=True)}
 {section(f'<h2 class="rv">Leievilkår for hytta</h2><div>{terms}</div>')}
 {scene(c, 'omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', ['Klar for', 'en vinterhelg?'],
-       sub='Kombiner hytteturen med snøskuter og henger fra Namsen Utleie.',
+       sub='Kombiner hytteturen med snøskuter og henger fra Namsen Utleie. Spørsmål? Kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.',
        cta=hytte_book() + f'<a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a>')}
 {tiles(c, 'hytte')}
 </main>"""
@@ -809,7 +809,7 @@ def p_utleie(c):
     if c.live("hytte"):
         rows.insert(0, ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda",
                      "Hytte ved Grong skisenter", "Tømmerhytte med to soverom og hems, fire sengeplasser og sovesofa. Kort vei til bakken.",
-                     "Pris <small>etter avtale</small>"))
+                     ("Pris på Airbnb <small>eller kontakt oss direkte</small>" if AIRBNB_HYTTE else "Pris <small>etter avtale</small>")))
     rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
         f'<article class="card">{c.img(f, alt) if f else ""}<div class="body"><h2>{t}</h2><p>{d}</p><p class="price">{pr}</p>'
