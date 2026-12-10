@@ -640,7 +640,7 @@ def p_hytte_info():
         ("Elbil", "Det er ikke tillatt å lade elbil fra hytta."),
     ])
     hytta = _spec([
-        ("Oppvarming", "Elektrisk oppvarming, med vannbåren gulvvarme i de fleste gulv."),
+        ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
         ("Kjøkken", "Basis kjøkkenutstyr er på plass."),
         ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
