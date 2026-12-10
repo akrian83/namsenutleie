@@ -683,7 +683,7 @@ def p_hytte_info():
         ("Ta med", "Sengetøy og håndklær."),
     ])
     ankomst = _spec([
-        ("Parkering", "Bruk parkeringsplassen rett overfor hytta. Er den full, kan du parkere rett foran hytta, men la det være plass til brøyting."),
+        ("Parkering", "Parkering like ved hytta, på oversida. Er det fullt der, kan du parkere foran hytta, men gi plass til brøyting og til andre biler som skal passere."),
         ("Elbil", "Det er ikke tillatt å lade elbil fra hytta."),
     ])
     hytta = _spec([
@@ -716,7 +716,9 @@ def p_hytte_info():
             + section('<h2 id="kort">Kort fortalt</h2>' + kort, tint=True)
             + section('<h2 id="ankomst">Ankomst og parkering</h2>'
                       f'<figure style="margin:0"><img src="{BASE}/images/omr-hyttefelt.jpg" alt="{HF_ALT}" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px">'
-                      '<figcaption style="font-size:.92rem;padding-top:8px">Hytta er den øverste i hyttefeltet.</figcaption></figure>' + ankomst)
+                      '<figcaption style="font-size:.92rem;padding-top:8px">Hytta er den øverste i hyttefeltet.</figcaption></figure>' + ankomst
+                      + f'<figure style="margin:0"><img src="{BASE}/images/hytte-parkering.png" alt="Kart over Dunasetervegen med hytte nr. 14 ringet inn i svart og parkeringsområdene merket med rødt" loading="lazy" style="width:100%;max-width:820px;height:auto;display:block;border-radius:6px;border:1px solid var(--line)">'
+                      '<figcaption style="font-size:.92rem;padding-top:8px">Hytta (nr. 14) er ringet inn i svart. Parkering er merket med rødt.</figcaption></figure>')
             + section('<h2 id="hytta">På hytta</h2>' + hytta, tint=True)
             + section('<h2 id="regler">Husregler</h2>' + regler)
             + section('<h2 id="avreise">Før avreise</h2>' + avreise, tint=True)
