@@ -342,8 +342,7 @@ def p_home(c):
     ('hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Stue med hjørnesofa', '4/3'),
     ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
     ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
-    ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng'),
-    ('hytte-hems.jpg', 'Hems med rød sovesofa under skråtak i furupanel', 'Hems med sovesofa')],
+    ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng')],
     text=f'Ta med eget sengetøy. Innsjekk kl. 14, utsjekk kl. 11. <a href="{hytte}">Alt om hytta</a>.')}
 {duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
      f'<p>Lei snøskuter og skuterhenger hos oss i Overhalla, og kjør i merkede løyper rundt Grong. Pakke med skuter og henger er ca. 10{NB}% rimeligere enn å leie hver for seg.</p>',
@@ -519,7 +518,6 @@ def p_hytte(c):
 {strip(c, 'Soverom, hems og bad',
     [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
      ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
-     ('hytte-hems.jpg', 'Hems med rød sovesofa under skråtak i furupanel', 'Hems med sovesofa'),
      ('hytte-bad.jpg', 'Flislagt bad med toalett, servant med skap, speil og vindu', 'Bad'),
      ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
