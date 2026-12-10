@@ -49,7 +49,7 @@ MAIN_NAV = ["", "utleie", "om-oss", "kontakt", "vilkar"]
 SUB_NAV = ["hytte", "snoskuter", "henger", "adria-altea-552-pk-galleri", "racing-simulator"]
 # Utkast: bygges bare i forhåndsvisningen, ikke på det publiserte nettstedet.
 # Fjern sluggen herfra når siden skal ut. Bildene ligger i utkast-bilder/ (ikke i git) til da.
-DRAFT = set()
+DRAFT = {"racing-simulator"}  # Simulatoren er deaktivert foreløpig (Andreas 10.12). Fjern herfra for å slå den på igjen.
 # Sider som åpner med en fullskjerms bildescene (menyen legges over bildet).
 HERO = {"", "adria-altea-552-pk-galleri", "snoskuter", "henger", "racing-simulator", "hytte"}
 
@@ -371,7 +371,7 @@ def p_home(c):
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
        sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
-       after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")]) + '</nav>')}
+       after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
@@ -800,7 +800,7 @@ def p_utleie(c):
     rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
         f'<article class="card">{c.img(f, alt) if f else ""}<div class="body"><h2>{t}</h2><p>{d}</p><p class="price">{pr}</p>'
-        f'<a class="btn" href="{c.link(s)}">Se detaljer og book</a></div></article>' for s, f, alt, t, d, pr in rows)
+        f'<a class="btn" href="{c.link(s)}">Se detaljer og book</a></div></article>' for s, f, alt, t, d, pr in rows if c.live(s))
     return f"""<main><div class="wrap stack" style="gap:24px">
   <h1>Utleie i Overhalla og Namdalen</h1>
   <p class="lead">Velg utstyr, sjekk tilgjengelighet og betal på nett. Alle priser er inkludert mva.</p>
@@ -863,7 +863,7 @@ OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snos
 
 META = {
     "": ("Hytte til leie ved Grong skisenter | Namsen Utleie", "Lei tømmerhytte ved Grong skisenter, med fire sengeplasser og sovesofa på hems. Snøskuter, henger og campingvogn fra Namsen Utleie i Overhalla."),
-    "utleie": ("Utleie | Namsen Utleie", "Utleie av campingvogn, snøskuter, henger og racing-simulator i Overhalla og Namdalen."),
+    "utleie": ("Utleie | Namsen Utleie", "Hytte ved Grong skisenter, og utleie av snøskuter, henger og campingvogn i Overhalla og Namdalen."),
     "adria-altea-552-pk-galleri": ("Adria Altea 552 m/3 køyer | Namsen Utleie", "Lei Adria Altea 552 PK. Moderne og komfortabel campingvogn med praktiske løsninger for ferie og helgeturer."),
     "snoskuter": ("Snøskuter | Namsen Utleie", "Lei Polaris snøskuter i Overhalla. Enkeltvis eller som pakke med henger."),
     "henger": ("Henger | Namsen Utleie", "Lei lukket henger for snøskuter og varer i Overhalla."),
@@ -891,7 +891,7 @@ def header(c, cur):
 def footer(c):
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="stack"><a class="mark" href="{c.link('')}">Namsen <span>Utleie</span></a>
-    <p>Hytte ved Grong skisenter, og utleie av snøskuter, henger, campingvogn og racing-simulator i Namdalen.</p>
+    <p>Hytte ved Grong skisenter, og utleie av snøskuter, henger, campingvogn{' og racing-simulator' if c.live('racing-simulator') else ''} i Namdalen.</p>
     <p>© 2026 Namsen Utleie (AKRI Holding AS). Alle rettigheter reservert.</p></div>
   <div class="stack"><h2>Kontakt oss</h2>
     <address>Namsen Utleie (AKRI Holding AS)<br>Svalivegen 84, 7863 Overhalla<br>
