@@ -567,6 +567,7 @@ def p_hytte(c):
       <dt>Sengeplasser</dt><dd>4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
       <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
       <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr, vannkoker og kaffetrakter</dd>
+      <dt>Bad</dt><dd>Dusj og toalett</dd>
       <dt>Inn / ut</dt><dd>Inn kl. 14, ut kl. 11 (søndag: ut 16, inn 18)</dd></dl></div>
     <div class="note stack" style="gap:8px"><h3>Dette må du vite</h3><ul class="tick">
       <li>Sengetøy og håndklær må du ta med selv.</li>
@@ -662,6 +663,7 @@ def p_hytte_info():
     hytta = _spec([
         ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
         ("Kjøkken", "Basis kjøkkenutstyr, vannkoker og kaffetrakter."),
+        ("Bad", "Bad med dusj og toalett."),
         ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
         ("Sengeplasser", "4 faste sengeplasser, pluss sovesofa på hemsen."),
