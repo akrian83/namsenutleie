@@ -186,6 +186,9 @@ tr:last-child td{border-bottom:0}
 .strip figure{flex:0 0 min(78vw,400px);margin:0;scroll-snap-align:start}
 .strip .shot{aspect-ratio:var(--r,3/4)}
 .strip figcaption{font-size:.92rem;color:var(--muted);padding-top:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.gal figure{margin:0}.gal .shot{aspect-ratio:4/3}
+.gal figcaption{font-size:.92rem;color:var(--muted);padding-top:8px}
 details.acc{border-top:1px solid var(--line)}
 details.acc:last-of-type{border-bottom:1px solid var(--line)}
 details.acc summary{list-style:none;cursor:pointer;padding:18px 0;font:500 1.6rem/1.2 var(--display);display:flex;justify-content:space-between;gap:16px;align-items:center}
@@ -302,6 +305,15 @@ def duo(c, f, alt, h, text, tag="", flip=False, ratio="4/5", extra="", tint=Fals
             f'<div class="rv" style="--i:1">{c.img(f, alt)}</div></div></div></section>')
 
 
+def gallery(c, h, lst, text=""):
+    """Ryddig rutenett: like store, beskårne bilder (4:3), ingen sidelengs rulling."""
+    figs = "".join(f'<figure class="rv" style="--i:{min(i, 3)}">{c.img(it[0], it[1])}<figcaption>{it[2]}</figcaption></figure>'
+                   for i, it in enumerate(lst))
+    tx = f"<p>{text}</p>" if text else ""
+    return (f'<section class="sec"><div class="wrap stack" style="gap:24px"><div class="stack rv"><h2>{h}</h2>{tx}</div>'
+            f'<div class="gal">{figs}</div></div></section>')
+
+
 def strip(c, h, lst, text=""):
     figs = "".join(f'<figure class="rv" style="--i:{min(i, 3)};--r:{(it[3] if len(it) > 3 else "3/4")}">{c.img(it[0], it[1])}<figcaption>{it[2]}</figcaption></figure>'
                    for i, it in enumerate(lst))
@@ -364,12 +376,12 @@ def p_home(c):
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
 {webcams(c, 1, 'Slik ser det ut i bakken nå')}
-{strip(c, 'Inne i hytta', [
+{gallery(c, 'Inne i hytta', [
     ('hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Stue med hjørnesofa', '4/3'),
     ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
     ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
     ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng')],
-    text=f'Ta med eget sengetøy. Innsjekk kl. 14, utsjekk kl. 11. <a href="{hytte}">Alt om hytta</a>.')}
+    text=f'To soverom og hems, kjøkken og stue med hjørnesofa. <a href="{hytte}">Alt om hytta</a>.')}
 {duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
      f'<p>Lei snøskuter og skuterhenger hos oss i Overhalla, og kjør i merkede løyper rundt Grong. Pakke med skuter og henger er ca. 10{NB}% rimeligere enn å leie hver for seg.</p>',
      tag='Vinter', flip=True, ratio='4/3',
@@ -541,7 +553,7 @@ def p_hytte(c):
      '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
 {duo(c, 'hytte-spis-kveld.jpg', 'Hvitt spisebord med to benker foran vinduet i stua, med sofaen i bakgrunnen', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
-{strip(c, 'Soverom, hems og bad',
+{gallery(c, 'Soverom og bad',
     [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
      ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
      ('hytte-bad.jpg', 'Flislagt bad med toalett, servant med skap, speil og vindu', 'Bad'),
@@ -552,7 +564,7 @@ def p_hytte(c):
 {duo(c, 'omr-skuterlopa.jpg', 'Snøskuterløype gjennom snødekt granskog en solskinnsdag, sett fra førersetet', 'Ut i skogen på skuter',
      '<p>Lei snøskuter og henger hos Namsen Utleie og opplev skogen og fjellet rundt Grong. Kjør i merkede løyper, og følg reglene for snøskuterkjøring.</p>',
      tag='Snøskuter', ratio='3/4', extra=f'<div class="row"><a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a></div>')}
-{strip(c, 'Rundt hytta',
+{gallery(c, 'Rundt hytta',
     [('omr-skistua-kveld.jpg', 'Skianlegget en vinterkveld med flomlys og snøproduksjon i bakken', 'Snøproduksjon ved skistua', '4/3'),
      ('omr-grillhytte.jpg', 'Grillhytte med snø på taket, med flomlyst bakke i bakgrunnen', 'Grillhytte ved bakken'),
      ('omr-fjell.jpg', 'Snødekt snaufjell med lav vintersol og skyer', 'Snaufjellet over skoggrensa', '4/3'),
