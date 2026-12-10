@@ -151,6 +151,9 @@ tr:last-child td{border-bottom:0}
 .scene .btn{background:var(--sand);border-color:var(--sand);color:#14281f}
 .scene .btn.ghost{background:transparent;color:var(--on-deep);border-color:var(--on-deep)}
 .glass{background:rgba(12,22,17,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:24px;max-width:440px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.also{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;font-size:.92rem;color:var(--on-deep-muted)}
+.also a{color:var(--on-deep);text-decoration:none;border:1px solid rgba(243,234,217,.45);border-radius:999px;padding:6px 14px;background:rgba(12,22,17,.45)}
+.also a:hover{background:rgba(12,22,17,.75)}
 .glass h3{font:500 2rem/1.05 var(--display)}
 .glass dl.spec dt{color:var(--on-deep-muted)}
 .glass .price,.glass .price small{color:var(--on-deep)}
@@ -276,13 +279,14 @@ def lines(ls, h="h2"):
     return f'<{h} class="stmt">{spans}</{h}>'
 
 
-def scene(c, f, alt, ls, cls="", tag="", sub="", cta="", panel="", h="h2", eager=False):
+def scene(c, f, alt, ls, cls="", tag="", sub="", cta="", panel="", h="h2", eager=False, after=""):
     n = len(ls)
     t = f'<p class="tag rv">{tag}</p>' if tag else ""
     s = f'<p class="sub rv" style="--i:{n}">{sub}</p>' if sub else ""
     k = f'<div class="row rv" style="--i:{n + 1}">{cta}</div>' if cta else ""
     p = f'<div class="glass rv" style="--i:{n}">{panel}</div>' if panel else ""
-    return (f'<section class="scene {cls}">{c.bg(f, alt, eager)}<div class="wrap">{t}{lines(ls, h)}{s}{p}{k}</div></section>')
+    a = f'<div class="rv" style="--i:{n + 2}">{after}</div>' if after else ""
+    return (f'<section class="scene {cls}">{c.bg(f, alt, eager)}<div class="wrap">{t}{lines(ls, h)}{s}{p}{k}{a}</div></section>')
 
 
 def facts(items):
@@ -354,7 +358,8 @@ def p_home(c):
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
        sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
-       cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'))}
+       cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
+       after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")]) + '</nav>')}
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
