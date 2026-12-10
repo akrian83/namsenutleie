@@ -110,6 +110,9 @@ main .scene .wrap{padding-top:0;padding-bottom:0}
 .price small{font:400 .95rem var(--body);color:var(--muted)}
 .shot{margin:0;aspect-ratio:4/3;background:var(--line);overflow:hidden}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.cam{margin:0}.cam .frame{aspect-ratio:16/9;background:var(--deep);overflow:hidden}.cam iframe{width:100%;height:100%;border:0;display:block}
+.cam figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
 .shot.ph{display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;color:var(--muted);font-size:.9rem;
   background:repeating-linear-gradient(135deg,var(--line) 0 12px,transparent 12px 24px)}
 mark.todo{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:4px;font-size:.85em;font-weight:600}
@@ -327,6 +330,23 @@ def tiles(c, cur="", heading="Mer å leie"):
     return section(f'<h2 class="rv">{heading}</h2><div class="tiles">{items}</div>')
 
 
+GRONG_CAMS = [  # Kilde: grong-skisenter.no/webkamera (rtsp.me)
+    ("Familieheisen", "https://rtsp.me/embed/eaK4QTeh/"),
+    ("Paradisheisen", "https://rtsp.me/embed/8y7yZfB6/"),
+    ("Biskoplifjellet", "https://rtsp.me/embed/Y9Qd693t/"),
+]
+GRONG_CAM_SIDE = "https://grong-skisenter.no/webkamera/"
+
+
+def webcams(c, antall=3, heading="Webkamera fra Grong skisenter"):
+    figs = "".join(
+        f'<figure class="cam rv" style="--i:{i}"><div class="frame"><iframe src="{u}" title="Webkamera {n}, Grong skisenter" loading="lazy" allowfullscreen></iframe></div>'
+        f'<figcaption>{n}</figcaption></figure>' for i, (n, u) in enumerate(GRONG_CAMS[:antall]))
+    return section(f'<div class="stack rv"><p class="tag">Direkte</p><h2>{heading}</h2>'
+                   f'<p>Se snøen og lyset i bakken akkurat nå. Kameraene drives av Grong skisenter, og der finner du også <a href="{GRONG_CAM_SIDE}">vær og føreforhold</a>.</p></div>'
+                   f'<div class="cams">{figs}</div>')
+
+
 # ---------- Sider ----------
 
 def p_home(c):
@@ -338,6 +358,7 @@ def p_home(c):
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
+{webcams(c, 1, 'Slik ser det ut i bakken nå')}
 {strip(c, 'Inne i hytta', [
     ('hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Stue med hjørnesofa', '4/3'),
     ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
@@ -512,7 +533,7 @@ def p_hytte(c):
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue', ratio='4/3')}
 {scene(c, 'hytte-stue-2.jpg', 'Hjørnesofa mot brun panelvegg under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
 {duo(c, 'hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, mørk benkeplate, innebygd stekeovn, platetopp og vask under vinduet', 'Lag maten sammen',
-     '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
+     '<p>Kjøkken med stekeovn, platetopp, vask, vannkoker, kaffetrakter og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
 {duo(c, 'hytte-spis-kveld.jpg', 'Hvitt spisebord med to benker foran vinduet i stua, med sofaen i bakgrunnen', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
 {strip(c, 'Soverom, hems og bad',
@@ -537,6 +558,7 @@ def p_hytte(c):
      ('omr-hyttefelt.jpg', 'Hytter med snø på takene en vinterkveld, sett fra lufta', 'Hyttefelt en vinterkveld', '4/3'),
      ('omr-anlegg.jpg', 'Skianlegget med parkering, heis og hytter sett fra lufta', 'Skianlegget fra lufta', '4/3')],
     text='Bildene er fra området rundt Grong skisenter.')}
+{webcams(c)}
 {section(f'''<h2 class="rv">Det praktiske</h2>
   <div class="two">
     <div class="panel"><h3>Nøkkeldata</h3><dl class="spec">
@@ -544,7 +566,7 @@ def p_hytte(c):
       <dt>Soverom</dt><dd>2 + hems</dd>
       <dt>Sengeplasser</dt><dd>4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
       <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
-      <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr</dd>
+      <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr, vannkoker og kaffetrakter</dd>
       <dt>Inn / ut</dt><dd>Inn kl. 14, ut kl. 11 (søndag: ut 16, inn 18)</dd></dl></div>
     <div class="note stack" style="gap:8px"><h3>Dette må du vite</h3><ul class="tick">
       <li>Sengetøy og håndklær må du ta med selv.</li>
@@ -639,7 +661,7 @@ def p_hytte_info():
     ])
     hytta = _spec([
         ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
-        ("Kjøkken", "Basis kjøkkenutstyr er på plass."),
+        ("Kjøkken", "Basis kjøkkenutstyr, vannkoker og kaffetrakter."),
         ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
         ("Sengeplasser", "4 faste sengeplasser, pluss sovesofa på hemsen."),
