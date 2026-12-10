@@ -500,7 +500,7 @@ def hytte_terms():
             "Hytta har selvbetjent innsjekk med kodelås. Koden og praktisk informasjon sendes før ankomst.",
             "Forsinket utsjekk som hindrer neste gjest eller klargjøring, kan bli belastet."]),
         ("Sengetøy og håndklær", [
-            "Leietaker tar med eget sengetøy og egne håndklær.",
+            "Leietaker tar med eget sengetøy og egne håndklær. Det er 5 sett med dyner og puter på hytta.",
             "Av hygieniske grunner skal senger ikke brukes uten sengetøy."]),
         ("Rengjøring ved avreise", [
             "Hytta skal vaskes etter bruk, slik at den er klar til neste gjest: gulv, kjøkken, bad og overflater rengjøres, oppvask tas, og avfall kastes i hytterenovasjonen ved E6.",
@@ -538,7 +538,7 @@ def p_hytte(c):
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue', ratio='4/3')}
 {scene(c, 'hytte-stue-2.jpg', 'Hjørnesofa mot brun panelvegg under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
 {duo(c, 'hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, mørk benkeplate, innebygd stekeovn, platetopp og vask under vinduet', 'Lag maten sammen',
-     '<p>Kjøkken med stekeovn, platetopp, vask, vannkoker, kaffetrakter og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
+     '<p>Kjøkken med stekeovn, platetopp, vask, vannkoker, kaffetrakter, presskanne og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
 {duo(c, 'hytte-spis-kveld.jpg', 'Hvitt spisebord med to benker foran vinduet i stua, med sofaen i bakgrunnen', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
 {strip(c, 'Soverom, hems og bad',
@@ -571,11 +571,11 @@ def p_hytte(c):
       <dt>Soverom</dt><dd>2 + hems</dd>
       <dt>Sengeplasser</dt><dd>4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
       <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
-      <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr, vannkoker og kaffetrakter</dd>
+      <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr, vannkoker, kaffetrakter og presskanne</dd>
       <dt>Bad</dt><dd>Dusj og toalett</dd>
       <dt>Inn / ut</dt><dd>Inn kl. 14, ut kl. 11 (søndag: ut 16, inn 18)</dd></dl></div>
     <div class="note stack" style="gap:8px"><h3>Dette må du vite</h3><ul class="tick">
-      <li>Sengetøy og håndklær må du ta med selv.</li>
+      <li>Sengetøy og håndklær må du ta med selv. Dyner og puter (5 sett) finnes.</li>
       <li>Hytta vaskes etter bruk, slik at den er klar til neste gjest.</li>
       <li>Røyking er ikke tillatt.</li>
       <li>Dyr er tillatt.</li>
@@ -667,10 +667,10 @@ def p_hytte_info():
     ])
     hytta = _spec([
         ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
-        ("Kjøkken", "Basis kjøkkenutstyr, vannkoker og kaffetrakter."),
+        ("Kjøkken", "Basis kjøkkenutstyr, vannkoker, kaffetrakter og presskanne."),
         ("Bad", "Bad med dusj og toalett."),
-        ("Dette finnes", "Vaskeartikler, toalettpapir og oppvaskmidler."),
-        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes."),
+        ("Dette finnes", "Støvsuger og vaskesaker, og noe basisvarer: toalettpapir, håndsåpe og oppvasksaker."),
+        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Det er 5 sett med dyner og puter på hytta."),
         ("Sengeplasser", "4 faste sengeplasser, pluss sovesofa på hemsen."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
