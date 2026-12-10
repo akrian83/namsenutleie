@@ -634,8 +634,8 @@ UTSJEKK_VARER = ["Zalo", "Oppvasktabletter", "Toalettpapir", "Kluter", "Våtmopp
 GJEST_CSS = """
 .gh{background:var(--deep);color:var(--on-deep);padding:22px 0}
 .gh .mark{color:var(--on-deep)}
-.gtop{background:var(--brand);color:#fff;padding:40px 0 34px}
-.gtop h1{margin:0 0 6px;color:#fff}.gtop p{margin:0;opacity:.9}
+.gtop{background:var(--deep);color:var(--on-deep);padding:40px 0 34px}
+.gtop h1{margin:0 0 6px;color:var(--on-deep)}.gtop p{margin:0;color:var(--on-deep-muted)}
 .gnav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 .gnav a{display:inline-block;padding:12px 10px;font-weight:600;text-decoration:none;color:var(--brand)}
 .gform fieldset{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 18px;background:var(--paper)}
@@ -644,10 +644,19 @@ GJEST_CSS = """
 .gform label.cb:last-of-type{border-bottom:0}
 .gform input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--brand)}
 .gform label.f{display:block;font-weight:600;margin:12px 0 4px}
-.gform input[type=text],.gform input[type=date],.gform input[type=tel],.gform textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.gform input[type=text],.gform input[type=date],.gform input[type=tel],.gform textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--paper);color:var(--ink)}
 .gform textarea{min-height:90px}
 .gform button{width:100%;cursor:pointer;border:0}
-.nod{background:#fff4e0;border-radius:10px;padding:14px 16px}
+dl.spec{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:0;max-width:820px}
+dl.spec dt,dl.spec dd{padding:11px 0;border-top:1px solid var(--line);margin:0}
+dl.spec dt{color:var(--ink);font-weight:700;padding-right:18px}
+dl.spec dd{text-align:left;font-weight:400;color:var(--ink)}
+@media (max-width:560px){dl.spec{grid-template-columns:1fr}dl.spec dt{padding-bottom:0}dl.spec dd{border-top:0;padding-top:2px}}
+.nod{max-width:820px;margin-top:22px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--signal);border-radius:10px;padding:16px 18px}
+.nod h3{margin:0 0 10px;font:700 1rem/1.3 var(--body)}
+.nod ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.nod li{display:flex;flex-direction:column}.nod b{font-size:1.5rem;line-height:1.1}.nod a{color:inherit}
+.nod span{font-size:.9rem;color:var(--muted)}
 .hp{display:none}
 """
 
@@ -708,7 +717,12 @@ def p_hytte_info():
         ("Utleier", 'Namsen Utleie · <a href="tel:+4795946855">+47 95 94 68 55</a> · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>'),
         ("Bestilling", "Pris, betaling og avbestilling følger bestillingen på Airbnb."),
         ("Skader", "Meld fra til utleier med en gang."),
-    ]) + ('<div class="nod"><b>Nødnumre:</b> Brann 110 · Politi 112 · Ambulanse 113 · Legevakt <a href="tel:116117">116 117</a></div>')
+    ]) + ('<div class="nod"><h3>Nødnumre</h3><ul>'
+          '<li><b><a href="tel:110">110</a></b><span>Brann</span></li>'
+          '<li><b><a href="tel:112">112</a></b><span>Politi</span></li>'
+          '<li><b><a href="tel:113">113</a></b><span>Ambulanse</span></li>'
+          '<li><b><a href="tel:116117">116 117</a></b><span>Legevakt</span></li></ul>'
+          f'<p style="margin:12px 0 0;font-size:.95rem">Adresse ved nødanrop: <b>{HYTTE_ADR}</b></p></div>')
     nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [("kort", "Kort fortalt"), ("ankomst", "Ankomst"), ("hytta", "Hytta"),
                                                          ("regler", "Husregler"), ("avreise", "Avreise"), ("kontakt", "Kontakt")])
     return (f'<div class="gtop"><div class="wrap"><h1>Velkommen til hytta</h1><p>Praktisk informasjon før og under oppholdet.</p></div></div>'
