@@ -363,6 +363,15 @@ def webcams(c, antall=3, heading="Webkamera fra Grong skisenter"):
                    f'<div class="cams">{figs}</div>')
 
 
+HF_ALT = "Hyttefeltet ved Grong skisenter en vinterkveld, sett fra lufta. Hytta som leies ut er den øverste i bildet"
+
+
+def hyttefelt(c):
+    return duo(c, 'omr-hyttefelt.jpg', HF_ALT, 'Den øverste hytta i feltet',
+               '<p>Hytta vi leier ut er den øverste i bildet, i hyttefeltet ved Grong skisenter. Herfra er det kort vei til bakken.</p>',
+               tag='Beliggenhet', ratio='16/9', flip=True)
+
+
 # ---------- Sider ----------
 
 def p_home(c):
@@ -373,6 +382,7 @@ def p_home(c):
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
 {webcams(c, 1, 'Slik ser det ut i bakken nå')}
@@ -544,6 +554,7 @@ def p_hytte(c):
        cta=hytte_book())}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {facts([('4 + 1', 'sengeplasser'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
 {duo(c, 'hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Samles i stua',
@@ -553,11 +564,10 @@ def p_hytte(c):
      '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
 {duo(c, 'hytte-spis-kveld.jpg', 'Hvitt spisebord med to benker foran vinduet i stua, med sofaen i bakgrunnen', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
-{gallery(c, 'Soverom og bad',
+{gallery(c, 'Soverom',
     [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
      ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
-     ('hytte-bad.jpg', 'Flislagt bad med toalett, servant med skap, speil og vindu', 'Bad'),
-     ('hytte-gang.jpg', 'Dør fra stua ut til gang med flislagt gulv og knaggrekke', 'Gang med plass til yttertøy')],
+],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
 {duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
      '<p>Verandaen er overbygd, med stoler og bord. Her kan du sitte ute også når det snør.</p>', tag='Veranda', flip=True, ratio='3/4')}
@@ -572,7 +582,6 @@ def p_hytte(c):
      ('omr-preparering.jpg', 'Tråkkemaskin i en nypreparert bakke mellom snødekte trær, sett fra lufta', 'Nypreparert bakke', '4/3'),
      ('omr-skog.jpg', 'Vintersol mellom høye furutrær i snødekt skog', 'Vintersol i skogen'),
      ('omr-bu.jpg', 'Gammel værbitt bu med snø på taket og utsikt over dalen', 'Gammel bu i fjellet'),
-     ('omr-hyttefelt.jpg', 'Hytter med snø på takene en vinterkveld, sett fra lufta', 'Hyttefelt en vinterkveld', '4/3'),
      ('omr-anlegg.jpg', 'Skianlegget med parkering, heis og hytter sett fra lufta', 'Skianlegget fra lufta', '4/3')],
     text='Bildene er fra området rundt Grong skisenter.')}
 {webcams(c)}
@@ -705,7 +714,9 @@ def p_hytte_info():
     return (f'<div class="gtop"><div class="wrap"><h1>Velkommen til hytta</h1><p>Praktisk informasjon før og under oppholdet.</p></div></div>'
             f'<nav class="gnav" aria-label="Innhold"><div class="wrap">{nav}</div></nav><main>'
             + section('<h2 id="kort">Kort fortalt</h2>' + kort, tint=True)
-            + section('<h2 id="ankomst">Ankomst og parkering</h2>' + ankomst)
+            + section('<h2 id="ankomst">Ankomst og parkering</h2>'
+                      f'<figure style="margin:0"><img src="{BASE}/images/omr-hyttefelt.jpg" alt="{HF_ALT}" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px">'
+                      '<figcaption style="font-size:.92rem;padding-top:8px">Hytta er den øverste i hyttefeltet.</figcaption></figure>' + ankomst)
             + section('<h2 id="hytta">På hytta</h2>' + hytta, tint=True)
             + section('<h2 id="regler">Husregler</h2>' + regler)
             + section('<h2 id="avreise">Før avreise</h2>' + avreise, tint=True)
