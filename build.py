@@ -975,7 +975,11 @@ def build_site():
     src_img = os.path.join(ROOT, "images")
     if os.path.isdir(src_img):
         for fn in os.listdir(src_img):
-            shutil.copy(os.path.join(src_img, fn), os.path.join(dist, "images", fn))
+            sp = os.path.join(src_img, fn)
+            if os.path.isdir(sp):
+                shutil.copytree(sp, os.path.join(dist, "images", fn))
+            else:
+                shutil.copy(sp, os.path.join(dist, "images", fn))
     zpath = os.path.join(ROOT, "namsenutleie-nettsted.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for base, _, files in os.walk(dist):
@@ -1021,6 +1025,8 @@ def build_preview():
     for d in ("images", "utkast-bilder"):
         if os.path.isdir(os.path.join(ROOT, d)):
             for fn in os.listdir(os.path.join(ROOT, d)):
+                if os.path.isdir(os.path.join(ROOT, d, fn)):
+                    continue
                 shutil.copy(os.path.join(ROOT, d, fn), os.path.join(pimg, fn))
 
 
