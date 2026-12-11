@@ -618,7 +618,7 @@ HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
 WIFI_NETT = "Dunasetervegen14"
 WIFI_PASS = ""  # Står oppgitt på hytta. Skal ikke inn her: repoet er offentlig.
-UTSJEKK_SKJEMA = ""  # Lenke til Google Skjema. Når satt, sender /hytte/utsjekk/ gjestene dit.
+UTSJEKK_SKJEMA = "https://docs.google.com/forms/d/e/1FAIpQLSfjqziGocBXQbcQOA_ZYE62OnLslEbUkvAVjR2JfPbo10xhqA/viewform"  # Lenke til Google Skjema. Når satt, sender /hytte/utsjekk/ gjestene dit.
 UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
 UTSJEKK_OPPGAVER = [
     "Gulv støvsugd og vasket",
@@ -627,6 +627,8 @@ UTSJEKK_OPPGAVER = [
     "Kjøleskap tømt og tørket av",
     "Avfall tatt med og kastet i hytterenovasjonen ved E6",
     "Senger avrevet, eget sengetøy og håndklær tatt med",
+    "Hovedkranen for vann skrudd igjen (på badet ved toalettet), og trykket tappet ut av rørene",
+    "Varmen i gangen og på badet skrudd ned på minimum (varmen i stua står på)",
     "Vinduer lukket",
     "Døra låst med kodelåsen",
 ]
@@ -688,11 +690,13 @@ def p_hytte_info():
         ("Innsjekk", "Fra kl. 14. Søndager fra kl. 18."),
         ("Utsjekk", "Innen kl. 11. Søndager innen kl. 16."),
         ("Nøkkel", "Kodelås på døra. Koden får du tilsendt før ankomst."),
+        ("Vann", "Skru på hovedkranen på badet (ved toalettet) når du kommer, og skru den igjen når du drar."),
         ("Wifi", wifi),
         ("Sengeplasser", "Plass til 5+: 4 faste, pluss sovesofa på hemsen."),
         ("Ta med", "Sengetøy og håndklær."),
     ])
     ankomst = _spec([
+        ("Vann", "Hovedkranen for vann står på badet ved toalettet. Skru den på når du kommer."),
         ("Parkering", "Parkering like ved hytta, på oversida. Er det fullt der, kan du parkere foran hytta, men gi plass til brøyting og til andre biler som skal passere."),
         ("Elbil", "Det er ikke tillatt å lade elbil fra hytta."),
     ])
@@ -710,6 +714,8 @@ def p_hytte_info():
               '<li>Det er ikke tillatt å lade elbil fra hytta.</li>'
               '<li>Levende lys skal ikke forlates uten tilsyn.</li></ul>')
     avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
+               '<p><b>Vann:</b> Skru igjen hovedkranen på badet ved toalettet. Åpne deretter en vannkran og la trykket gå ut av rørene.<br>'
+               '<b>Varme:</b> Skru varmen i gangen og på badet ned på minimum. La varmen i stua stå på, den styres fra avstand.</p>'
                '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
                '<p><b>Fyll ut utsjekkskjemaet til slutt.</b> Der krysser du av for det du har gjort og for basisvarer som mangler, '
                'så vi rekker å fylle på til neste gjest.</p>'
