@@ -617,7 +617,7 @@ def p_hytte(c):
 HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
 WIFI_NETT = "Dunasetervegen14"
-WIFI_PASS = ""  # Står oppgitt på hytta. Skal ikke inn her: repoet er offentlig.
+WIFI_PASS = "Duna2027"  # Andreas 11.12: skal stå på infosiden.
 UTSJEKK_SKJEMA = "https://docs.google.com/forms/d/e/1FAIpQLSfjqziGocBXQbcQOA_ZYE62OnLslEbUkvAVjR2JfPbo10xhqA/viewform"  # Lenke til Google Skjema. Når satt, sender /hytte/utsjekk/ gjestene dit.
 UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
 UTSJEKK_OPPGAVER = [
