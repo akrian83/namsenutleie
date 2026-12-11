@@ -709,7 +709,7 @@ def p_hytte_info():
         ("Sengeplasser", "Plass til 5+: 4 faste sengeplasser, pluss sovesofa på hemsen."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
-              '<li>Vis vanlig god oppførsel, og ikke forstyrr naboene.</li>'
+              '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i hyttefeltet.</li>'
               '<li>Dyr er tillatt, men skal ikke ligge i senger eller sofa.</li>'
               '<li>Det er ikke tillatt å lade elbil fra hytta.</li>'
               '<li>Levende lys skal ikke forlates uten tilsyn.</li></ul>')
