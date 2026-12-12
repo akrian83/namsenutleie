@@ -1003,7 +1003,7 @@ def build_site():
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/{og_img}">
-<meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="HFI8kC4AWY1dNSrOI0LtaVZHcxh3-1EM1dCLxW9t1O4"><meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
 {jsonld(slug)}
 {FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
 <body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}</body></html>
