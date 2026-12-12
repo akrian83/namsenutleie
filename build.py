@@ -768,6 +768,17 @@ def _spec(rows):
     return '<dl class="spec">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
 
 
+KAFFE = acc("Slik bruker du kaffetrakteren", (
+    '<ol style="margin:0;padding-left:20px;display:grid;gap:6px">'
+    '<li>Åpne lokket og fyll vann i vannbeholderen. Bruk graderingen på siden for å se hvor mye vann du har fylt.</li>'
+    '<li>Sett det permanente filteret i filterholderen. Det trengs ikke papirfilter.</li>'
+    '<li>Ha i kaffe med kaffemålet.</li>'
+    '<li>Lukk lokket og sett kannen på varmeplaten.</li>'
+    '<li>Trykk <b>On/off</b>. Lampen ved knappen lyser mens kaffen traktes.</li>'
+    '<li>Trykk <b>On/off</b> igjen når du er ferdig. Tøm og skyll filteret.</li></ol>'
+    '<p class="muted" style="margin:0">Knappene Prog, Hour og Min er til timeren og trengs ikke for vanlig trakting.</p>'))
+
+
 def p_hytte_info():
     if WIFI_PASS:
         wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: <b>{WIFI_PASS}</b>"
@@ -828,7 +839,7 @@ def p_hytte_info():
                       '<figcaption style="font-size:.92rem;padding-top:8px">Hyttefeltet ved Grong skisenter. Hytta ligger nær heisen og skistua. Se kartet nedenfor.</figcaption></figure>' + ankomst
                       + f'<figure style="margin:0"><img src="{BASE}/images/hytte-parkering.png" alt="Kart over Dunasetervegen med hytte nr. 14 ringet inn i svart og parkeringsområdene merket med rødt" loading="lazy" style="width:100%;max-width:820px;height:auto;display:block;border-radius:6px;border:1px solid var(--line)">'
                       '<figcaption style="font-size:.92rem;padding-top:8px">Hytta (nr. 14) er ringet inn i svart. Parkering er merket med rødt.</figcaption></figure>')
-            + section('<h2 id="hytta">På hytta</h2>' + hytta, tint=True)
+            + section('<h2 id="hytta">På hytta</h2>' + hytta + KAFFE, tint=True)
             + section('<h2 id="regler">Husregler</h2>' + regler)
             + section('<h2 id="avreise">Før avreise</h2>' + avreise, tint=True)
             + section('<h2 id="kontakt">Kontakt og nødsituasjoner</h2>' + kontakt)
