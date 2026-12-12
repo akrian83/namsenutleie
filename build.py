@@ -419,7 +419,7 @@ def section(inner, tint=False):
 
 
 TILES = [
-    ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · Plass til 5+"),
+    ("hytte", "hytte-vinter-dag.jpg", "Mørk hytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · Plass til 5+"),
     ("snoskuter", "snoskuter-hero.jpg", "To Polaris snøskutere i dyp snø", "Snøskuter", f"Polaris SKS og RMK · fra {kr(1990)} per døgn"),
     ("henger", "henger-side.jpg", "Skuter- og varehenger", "Henger", f"Skuter- og varehenger · fra {kr(700)} per døgn"),
     ("racing-simulator", None, "", "Simulator", f"Fullskala rigg · {kr(5500)} inntil 4 døgn"),
@@ -465,8 +465,8 @@ def hyttefelt(c):
 def p_home(c):
     hytte = c.link("hytte")
     return f"""<main>
-{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
-       sub='Tømmerhytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Tømmerhytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
+{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk hytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
+       sub='Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
@@ -637,8 +637,8 @@ def p_hytte(c):
                     for i, (h, items) in enumerate(hytte_terms(), 1))
     pris = 'Pris og ledige datoer finner du på Airbnb. Du kan også kontakte oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
     return f"""<main>
-{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
-       sub=f'Tømmerhytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
+{scene(c, 'hytte-vinter-kveld.jpg', 'Mørk hytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
+       sub=f'Hytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
        cta=hytte_book())}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
@@ -931,8 +931,8 @@ def p_utleie(c):
          f"{kr(5500)} <small>inntil 4 døgn</small>"),
     ]
     if c.live("hytte"):
-        rows.insert(0, ("hytte", "hytte-vinter-dag.jpg", "Mørk tømmerhytte med snø på taket og overbygd veranda",
-                     "Hytte ved Grong skisenter", "Tømmerhytte med to soverom og hems, plass til 5+. Kort vei til bakken.",
+        rows.insert(0, ("hytte", "hytte-vinter-dag.jpg", "Mørk hytte med snø på taket og overbygd veranda",
+                     "Hytte ved Grong skisenter", "Hytte med to soverom og hems, plass til 5+. Kort vei til bakken.",
                      ("Pris på Airbnb <small>eller kontakt oss direkte</small>" if AIRBNB_HYTTE else "Pris <small>etter avtale</small>")))
     rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
@@ -950,7 +950,7 @@ def p_om(c):
     return f"""<main><div class="wrap stack">
   <h1>Om oss</h1>
   <p class="lead">Namsen Utleie er et lokalt utleiefirma i Namdalen.</p>
-  <p>Vi leier ut en tømmerhytte ved Grong skisenter, og campingvogn, snøskuter, henger og praktisk utstyr til privatpersoner og bedrifter. Vi legger vekt på enkel utleie, god tilgjengelighet og ryddige avtaler, enten du trenger utstyret en helg eller over lengre tid.</p>
+  <p>Vi leier ut en hytte ved Grong skisenter, og campingvogn, snøskuter, henger og praktisk utstyr til privatpersoner og bedrifter. Vi legger vekt på enkel utleie, god tilgjengelighet og ryddige avtaler, enten du trenger utstyret en helg eller over lengre tid.</p>
   <p>Namsen Utleie drives av Andreas K. Rian gjennom AKRI Holding AS og holder til i Overhalla kommune.</p>
   <a class="btn" href="{c.link('kontakt')}">Kontakt oss</a>
 </div></main>"""
@@ -1035,7 +1035,7 @@ OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snos
 # Tittel (helst under ca. 60 tegn) og metabeskrivelse (ca. 120–160 tegn) per side. Lokale søkeord først.
 META = {
     "": ("Hytte til leie ved Grong skisenter | Namsen Utleie",
-         "Lei tømmerhytte ved Grong skisenter, kort vei til heis og skistue. Plass til 5+, gulvvarme og kodelås. Snøskuter, henger og campingvogn fra Overhalla."),
+         "Lei hytte ved Grong skisenter, kort vei til heis og skistue. Plass til 5+, gulvvarme og kodelås. Snøskuter, henger og campingvogn fra Overhalla."),
     "utleie": ("Utleie i Namdalen: hytte, snøskuter, henger | Namsen Utleie",
                "Hytteutleie ved Grong skisenter, og utleie av snøskuter, henger og campingvogn i Overhalla og Namdalen. Se priser og book på nett."),
     "adria-altea-552-pk-galleri": ("Leie campingvogn i Namdalen | Adria Altea 552 PK",
@@ -1046,7 +1046,7 @@ META = {
                f"Lei skuter- og varehenger i Overhalla. Til snøskuter, flyttelass og hageavfall. Fra {kr(700)} per døgn, henting i Overhalla."),
     "racing-simulator": ("Leie racing-simulator i Namdalen | Namsen Utleie", "Lei profesjonell racing-simulator med Fanatec-utstyr og tre skjermer."),
     "hytte": ("Hytteutleie ved Grong skisenter – hytte for 5+ | Namsen Utleie",
-              "Lei tømmerhytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5+, gulvvarme. Book på Airbnb eller direkte."),
+              "Lei hytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5+, gulvvarme. Book på Airbnb eller direkte."),
     "om-oss": ("Om Namsen Utleie – utleie i Overhalla og Namdalen", "Namsen Utleie er et lokalt utleiefirma i Overhalla, drevet av AKRI Holding AS. Hytte ved Grong skisenter, snøskuter, henger og campingvogn."),
     "kontakt": ("Kontakt Namsen Utleie i Overhalla", "Kontakt Namsen Utleie på post@namsenutleie.no eller +47 95 94 68 55. Henting i Svalivegen 84, 7863 Overhalla."),
     "personvern": ("Personvern og informasjonskapsler | Namsen Utleie", "Slik behandler Namsen Utleie (AKRI Holding AS) personopplysninger, og hvordan du godtar, avslår eller trekker tilbake samtykke til måling med Meta Pixel."),
@@ -1070,7 +1070,7 @@ def jsonld(slug):
     if slug == "hytte":
         hytte = {
             "@type": "House", "@id": url + "#hytta", "name": "Hytte ved Grong skisenter", "url": url,
-            "description": "Tømmerhytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5+: fire faste sengeplasser og sovesofa på hemsen.",
+            "description": "Hytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5+: fire faste sengeplasser og sovesofa på hemsen.",
             "image": [DOMAIN + "/images/" + f for f in ("hytte-vinter-kveld.jpg", "hytte-vinter-dag.jpg", "hytte-stue-kveld.jpg", "hytte-kjokken-2.jpg")],
             "address": {"@type": "PostalAddress", "streetAddress": "Dunasetervegen 14", "postalCode": "7870", "addressLocality": "Grong", "addressCountry": "NO"},
             "numberOfRooms": 2, "numberOfBedrooms": 2, "numberOfBathroomsTotal": 1,
