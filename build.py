@@ -44,6 +44,7 @@ PAGES = {
     "om-oss": ("om-oss", "Om oss"),
     "kontakt": ("kontakt", "Kontakt"),
     "vilkar": ("vilkar", "Vilkår"),
+    "personvern": ("personvern", "Personvern"),
 }
 MAIN_NAV = ["", "utleie", "om-oss", "kontakt", "vilkar"]
 SUB_NAV = ["hytte", "snoskuter", "henger", "adria-altea-552-pk-galleri", "racing-simulator"]
@@ -233,6 +234,93 @@ if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add(
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in','on');io.unobserve(e.target);}})},{threshold:.2});
 els.forEach(function(e){io.observe(e)});})();
 </script>"""
+
+# ---------- Meta Pixel med samtykke ----------
+# Pixelen lastes ALDRI før besøkende har trykket «Godta». Avslag er like enkelt, og valget kan endres i bunnteksten
+# («Informasjonskapsler») eller på /personvern/. Ikke på gjestesidene (GJEST_SIDER).
+META_PIXEL_ID = "28447564444846204"  # Pixel «Namsen Utleie» i annonsekonto 1442301642944050. Tom streng = ingen sporing.
+HYTTE_ID = "hytte-dunasetervegen-14"
+# Objektsider som sender ViewContent. content_ids = Booqable-produktets URL-navn der objektet bookes i Booqable.
+PIXEL_OBJEKT = {
+    "hytte": {"ids": [HYTTE_ID], "name": "Hytte ved Grong skisenter", "cat": "Hytte"},
+    "adria-altea-552-pk-galleri": {"ids": ["adria-altea-522-m-3-koyer"], "name": "Campingvogn Adria Altea 552 PK", "cat": "Campingvogn"},
+    "snoskuter": {"ids": ["polaris-800-sks-155", "polaris-850-pro-rmk-155"], "name": "Snøskuter", "cat": "Snøskuter"},
+    "henger": {"ids": ["snoskutertilhenger"], "name": "Skuter- og varehenger", "cat": "Henger"},
+}
+SAMTYKKE_VERSJON = 1  # Øk tallet hvis formålet med sporingen endres, så alle blir spurt på nytt.
+
+SAMTYKKE_CSS = """
+#nu-samtykke{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;max-width:560px;margin:0 auto;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px 20px;font-size:.98rem;line-height:1.5}
+#nu-samtykke p{margin:0 0 14px}#nu-samtykke b{display:block;font-size:1.05rem;margin-bottom:4px}
+#nu-samtykke .nu-k{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nu-samtykke button{font:600 .95rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:14px 10px;border-radius:2px;cursor:pointer;
+  background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);min-height:44px}
+#nu-samtykke button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+#nu-samtykke .nu-s{font-size:.85rem;color:var(--muted);margin:-6px 0 12px}
+.site-foot button.lenke,.lenke{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.site-foot .stack a,.site-foot .stack button.lenke{color:var(--on-deep)}
+"""
+
+SAMTYKKE_JS = r"""<script>
+(function(){
+var ID='__PIXEL__',SIDE='__SIDE__',BASE='__BASE__',KEY='nu-samtykke',VER=__VER__,MAKS=365*864e5,d=document,w=window;
+var OBJ=__OBJ__,HYTTE='__HYTTE__',UK=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+function les(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===VER&&Date.now()-s.t<MAKS)return s;}catch(e){}return null;}
+function lagre(m){try{localStorage.setItem(KEY,JSON.stringify({v:VER,m:m?1:0,t:Date.now()}));}catch(e){}}
+function ok(){var s=les();return !!(ID&&s&&s.m===1);}
+function eid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
+var lastet=false;
+function spor(ev,p,egen){if(!ok()||!w.fbq)return;w.fbq(egen?'trackCustom':'track',ev,p||{},{eventID:eid()});}
+function last(){if(lastet||!ok())return;lastet=true;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+w.fbq('set','autoConfig',false,ID);w.fbq('init',ID);spor('PageView');
+var o=OBJ[SIDE];if(o)spor('ViewContent',{content_ids:o.ids,content_type:'product',content_name:o.name,content_category:o.cat});}
+function slettFb(){var h=location.hostname,p=h.split('.'),dm=['',h];for(var i=0;i<p.length-1;i++)dm.push('.'+p.slice(i).join('.'));
+['_fbp','_fbc'].forEach(function(n){dm.forEach(function(x){d.cookie=n+'=; Max-Age=0; path=/'+(x?'; domain='+x:'');});});}
+function utm(){var q=new URLSearchParams(location.search),o={},n=0;UK.forEach(function(k){var v=q.get(k);if(v){o[k]=v.slice(0,150);n++;}});o=n?o:null;
+if(ok()){try{if(o)sessionStorage.setItem('nu-utm',JSON.stringify(o));else o=JSON.parse(sessionStorage.getItem('nu-utm')||'null');}catch(e){}}return o;}
+function merk(){var o=utm();if(!o)return;d.querySelectorAll('a[href*="booqableshop.com"]').forEach(function(a){try{var u=new URL(a.href);
+if(UK.some(function(k){return u.searchParams.has(k);}))return;UK.forEach(function(k){if(o[k])u.searchParams.set(k,o[k]);});a.href=u.toString();}catch(e){}});}
+function banner(){var g=d.getElementById('nu-samtykke');if(g)g.remove();var s=les(),b=d.createElement('div');b.id='nu-samtykke';
+b.setAttribute('role','dialog');b.setAttribute('aria-label','Samtykke til måling av annonser');
+b.innerHTML='<p><b>Måling av annonser</b>Vi vil bruke Meta Pixel (Facebook og Instagram) til å måle hvordan annonsene våre virker, og til å vise annonser til besøkende. Det skjer bare hvis du godtar. <a href="'+BASE+'/personvern/">Les mer</a></p>'
++(s?'<p class="nu-s">Ditt valg nå: '+(s.m===1?'godtatt':'avslått')+'.</p>':'')
++'<div class="nu-k"><button type="button" data-v="0">Avslå</button><button type="button" data-v="1">Godta</button></div>';
+b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v!==null)velg(v==='1');});d.body.appendChild(b);}
+function velg(m){var for_=ok()||lastet;lagre(m);var b=d.getElementById('nu-samtykke');if(b)b.remove();
+if(m){last();merk();return;}
+slettFb();try{sessionStorage.removeItem('nu-utm');}catch(e){}
+if(for_){try{w.fbq&&w.fbq('consent','revoke');}catch(e){}location.reload();}}
+var sist=0;
+d.addEventListener('click',function(e){var t=e.target.closest?e.target:e.target.parentElement;if(!t||!t.closest)return;
+if(t.closest('[data-samtykke]')){e.preventDefault();banner();return;}
+var a=t.closest('a[href]');if(!a||!ok()||!w.fbq)return;var h=a.getAttribute('href')||'';
+if(/^mailto:/i.test(h)){spor('Contact',{content_name:'E-post'});return;}
+if(/^tel:/i.test(h)){spor('Contact',{content_name:'Telefon'});return;}
+var u;try{u=new URL(a.href);}catch(x){return;}
+var bq=/(^|\.)booqableshop\.com$/.test(u.hostname),ab=/(^|\.)airbnb\.[a-z.]+$/.test(u.hostname);if(!bq&&!ab)return;
+if(Date.now()-sist<1500)return;sist=Date.now();
+var id=ab?HYTTE:((u.pathname.split('/products/')[1]||'butikk').split('/')[0]);
+var p={content_ids:[id],content_type:'product',content_category:ab?'Hytte':'Booqable'};
+spor('BookingKlikk',{content_ids:p.content_ids,content_type:'product',mottaker:ab?'Airbnb':'Booqable'},true);
+if(ab)spor('InitiateCheckout',p);
+if(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&(a.target||'_self')==='_self'){e.preventDefault();var href=a.href;setTimeout(function(){location.href=href;},300);}
+});
+var s=les();if(s&&s.m===1)last();else if(!s&&ID)banner();merk();
+w.addEventListener('pageshow',function(e){if(e.persisted&&!ok()&&lastet)location.reload();});
+})();
+</script>"""
+
+
+def samtykke_js(slug):
+    if not META_PIXEL_ID:
+        return ""
+    obj = json.dumps(PIXEL_OBJEKT, ensure_ascii=False)
+    return (SAMTYKKE_JS.replace("__PIXEL__", META_PIXEL_ID).replace("__SIDE__", slug).replace("__BASE__", BASE)
+            .replace("__VER__", str(SAMTYKKE_VERSJON)).replace("__OBJ__", obj).replace("__HYTTE__", HYTTE_ID))
 
 
 class Ctx:
@@ -894,7 +982,40 @@ def p_vilkar(c):
 </div></main>"""
 
 
-BODY = {"": p_home, "utleie": p_utleie, "adria-altea-552-pk-galleri": p_vogn, "snoskuter": p_skuter, "henger": p_henger, "hytte": p_hytte,
+PERSONVERN = [
+    ("Hvem er ansvarlig", ["AKRI Holding AS (org.nr. 919 050 373), Svalivegen 84, 7863 Overhalla, er behandlingsansvarlig for personopplysninger som behandles i forbindelse med Namsen Utleie og dette nettstedet.",
+                           'Kontakt: <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a> eller <a href="tel:+4795946855">+47 95 94 68 55</a>.']),
+    ("Henvendelser og bestillinger", ["Når du kontakter oss på e-post eller telefon, bruker vi opplysningene til å svare deg og gjennomføre en eventuell leieavtale. Grunnlaget er avtale og vår berettigede interesse i å svare på henvendelser.",
+                                      "Snøskuter, henger og campingvogn bestilles i nettbutikken vår hos Booqable. Hytta bestilles gjennom Airbnb. Der gjelder også Booqables og Airbnbs egne personvernerklæringer. Vi får opplysningene som trengs for å gjennomføre leieforholdet.",
+                                      "Opplysninger om bestillinger oppbevares så lenge det er nødvendig for leieforholdet, og ellers så lenge bokføringsregelverket krever."]),
+    ("Måling av annonser med Meta Pixel", ["Hvis du godtar det, bruker vi Meta Pixel fra Meta Platforms Ireland Ltd. (Facebook og Instagram). Den måler hvordan annonsene våre virker og gjør det mulig å vise annonser til personer som har besøkt nettstedet.",
+                                           "Pixelen lastes ikke før du har trykket «Godta». Uten samtykke sendes ingenting til Meta fra nettstedet vårt.",
+                                           "Med samtykke registreres hvilke sider du besøker, når du ser på et utleieobjekt, når du trykker deg videre til bestilling hos Booqable eller Airbnb, og når du trykker på e-postadressen eller telefonnummeret vårt. Meta mottar i tillegg IP-adresse og opplysninger om nettleser og enhet, og setter informasjonskapslene _fbp og _fbc (inntil 90 dager).",
+                                           "Vi sender ikke navn, e-postadresse eller telefonnummer til Meta.",
+                                           "Grunnlaget er samtykke (personvernforordningen artikkel 6 nr. 1 bokstav a, og reglene om informasjonskapsler i ekomloven). Vi og Meta er felles ansvarlige for innsamlingen og overføringen til Meta. Metas videre bruk følger Metas egen personvernerklæring. Meta kan overføre opplysninger til USA. Meta Platforms, Inc. er sertifisert under EU–US Data Privacy Framework.",
+                                           'Du kan når som helst trekke tilbake samtykket med knappen «Endre samtykke» øverst på denne siden eller «Informasjonskapsler» nederst på hver side. Da stopper målingen, og informasjonskapslene _fbp og _fbc slettes fra nettleseren.']),
+    ("Annonselenker (UTM)", ["Lenker fra annonsene våre kan inneholde kampanjemerker (utm_source, utm_campaign og lignende). Har du godtatt måling, husker nettleseren disse merkene til du lukker fanen, og de legges på lenkene til nettbutikken hos Booqable. Merkene sier hvilken annonse du kom fra, ikke hvem du er."]),
+    ("Lagring i nettleseren", ["Valget ditt (godta eller avslå) lagres i nettleserens lokale lagring (nu-samtykke) i 12 måneder, så vi ikke spør på hver side. Dette er nødvendig for å huske valget ditt."]),
+    ("Andre tjenester på nettstedet", ["Nettstedet driftes på GitHub Pages (GitHub, Inc.). GitHub behandler IP-adresser for å levere sidene og sikre tjenesten.",
+                                       "Skriftene lastes fra Google Fonts. Nettleseren din henter dem fra Googles servere, og Google mottar da IP-adressen din.",
+                                       "Webkameraene fra Grong skisenter vises fra tjenesten rtsp.me. Når en side med webkamera lastes, mottar tjenesten IP-adressen din."]),
+    ("Dine rettigheter", ["Du har rett til innsyn i, retting og sletting av opplysninger om deg, og til å protestere mot eller begrense behandlingen. Kontakt oss på e-post.",
+                          'Du kan klage til <a href="https://www.datatilsynet.no/">Datatilsynet</a> hvis du mener vi behandler personopplysninger i strid med regelverket.']),
+]
+
+
+def p_personvern(c):
+    secs = "".join(f'<section><h2>{t}</h2><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul></section>' for t, items in PERSONVERN)
+    knapp = '' if c.preview else '<p><button type="button" class="btn" data-samtykke>Endre samtykke</button></p>'
+    return f"""<main><div class="wrap stack" style="gap:24px">
+  <h1>Personvern og informasjonskapsler</h1>
+  <p class="lead">Slik behandler Namsen Utleie (AKRI Holding AS) personopplysninger. Sist oppdatert 12. desember 2026.</p>
+  {knapp}
+  <div class="terms">{secs}</div>
+</div></main>"""
+
+
+BODY = {"personvern": p_personvern, "": p_home, "utleie": p_utleie, "adria-altea-552-pk-galleri": p_vogn, "snoskuter": p_skuter, "henger": p_henger, "hytte": p_hytte,
         "racing-simulator": p_sim, "om-oss": p_om, "kontakt": p_kontakt, "vilkar": p_vilkar}
 
 OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snoskuter": "snoskuter-hero.jpg", "henger": "henger-side.jpg",
@@ -917,6 +1038,7 @@ META = {
               "Lei tømmerhytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5+, gulvvarme. Book på Airbnb eller direkte."),
     "om-oss": ("Om Namsen Utleie – utleie i Overhalla og Namdalen", "Namsen Utleie er et lokalt utleiefirma i Overhalla, drevet av AKRI Holding AS. Hytte ved Grong skisenter, snøskuter, henger og campingvogn."),
     "kontakt": ("Kontakt Namsen Utleie i Overhalla", "Kontakt Namsen Utleie på post@namsenutleie.no eller +47 95 94 68 55. Henting i Svalivegen 84, 7863 Overhalla."),
+    "personvern": ("Personvern og informasjonskapsler | Namsen Utleie", "Slik behandler Namsen Utleie (AKRI Holding AS) personopplysninger, og hvordan du godtar, avslår eller trekker tilbake samtykke til måling med Meta Pixel."),
     "vilkar": ("Vilkår for utleie | Namsen Utleie", "Vilkår for leie av snøskuter, henger, campingvogn og utstyr hos Namsen Utleie (AKRI Holding AS): betaling, ansvar, rengjøring og avbestilling."),
 }
 
@@ -978,7 +1100,7 @@ def footer(c):
     <address>Namsen Utleie (AKRI Holding AS)<br>Svalivegen 84, 7863 Overhalla<br>
     <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a><br><a href="tel:+4795946855">+47 95 94 68 55</a></address></div>
   <div class="stack"><h2>Snarveier</h2>
-    <a href="{c.link('utleie')}">Alt utstyr</a><a href="{c.link('vilkar')}">Vilkår</a></div>
+    <a href="{c.link('utleie')}">Alt utstyr</a><a href="{c.link('vilkar')}">Vilkår</a><a href="{c.link('personvern')}">Personvern</a>{'' if c.preview else '<button type="button" class="lenke" data-samtykke>Informasjonskapsler</button>'}</div>
 </div></footer>"""
 
 
@@ -988,7 +1110,7 @@ def build_site():
     os.makedirs(os.path.join(dist, "images"))
     c = Ctx(False)
     with open(os.path.join(dist, "style.css"), "w") as f:
-        f.write(CSS.strip() + "\n")
+        f.write(CSS.strip() + "\n" + SAMTYKKE_CSS.strip() + "\n")
     urls = []
     for slug in PAGES:
         if slug in DRAFT:
@@ -1006,7 +1128,7 @@ def build_site():
 <meta name="google-site-verification" content="HFI8kC4AWY1dNSrOI0LtaVZHcxh3-1EM1dCLxW9t1O4"><meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
 {jsonld(slug)}
 {FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
-<body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}</body></html>
+<body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}{samtykke_js(slug)}</body></html>
 """
         doc = re.sub(r'\s*<mark class="todo">.*?</mark>', '', doc)  # gule utfyllingsfelt vises bare i forhåndsvisningen
         d = os.path.join(dist, slug)
