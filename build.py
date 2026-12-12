@@ -473,7 +473,7 @@ def p_home(c):
 {hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
-{webcams(c, 1, 'Slik ser det ut i bakken nå')}
+{webcams(c, 3, 'Slik ser det ut i bakken nå')}
 {gallery(c, 'Inne i hytta', [
     ('hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Stue med hjørnesofa', '4/3'),
     ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
