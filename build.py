@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bygger namsenutleie.no som statisk nettsted (dist/) og en én-fils forhåndsvisning (preview/index.html)."""
-import os, re, shutil, html, zipfile
+import os, re, shutil, html, zipfile, json, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOMAIN = "https://www.namsenutleie.no"
@@ -363,12 +363,12 @@ def webcams(c, antall=3, heading="Webkamera fra Grong skisenter"):
                    f'<div class="cams">{figs}</div>')
 
 
-HF_ALT = "Hyttefeltet ved Grong skisenter en vinterkveld, sett fra lufta. Hytta som leies ut er den øverste i bildet"
+HF_ALT = "Hyttefeltet ved Grong skisenter en vinterkveld, sett fra lufta, med heis og skistue like ved"
 
 
 def hyttefelt(c):
-    return duo(c, 'omr-hyttefelt.jpg', HF_ALT, 'Den øverste hytta i feltet',
-               '<p>Hytta vi leier ut er den øverste i bildet, i hyttefeltet ved Grong skisenter. Herfra er det kort vei til bakken.</p>',
+    return duo(c, 'omr-hyttefelt.jpg', HF_ALT, 'Kort vei til heis og skistue',
+               '<p>Hytta ligger i hyttefeltet ved Grong skisenter, så nær heisen og skistua som det går an. Du er raskt i bakken, og like raskt tilbake til hytta.</p>',
                tag='Beliggenhet', ratio='16/9', flip=True)
 
 
@@ -378,7 +378,7 @@ def p_home(c):
     hytte = c.link("hytte")
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
-       sub='Tømmerhytte i Dunasetervegen, kort vei til bakken. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Tømmerhytte i Dunasetervegen, kort vei til bakken. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
+       sub='Tømmerhytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Tømmerhytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
@@ -402,8 +402,8 @@ def p_home(c):
 
 def p_vogn(c):
     return f"""<main>
-{scene(c, 'adria-eksterior-1.jpg', 'Adria Altea 552 PK campingvogn sett utvendig fra front og side', ['Leie av', 'Adria Altea 552 PK'], h='h1', eager=True, tag='Campingvogn',
-       sub='Moderne vogn med dobbeltseng foran og tre køyer bak. Lett nok til å trekke med elbil.',
+{scene(c, 'adria-eksterior-1.jpg', 'Adria Altea 552 PK campingvogn sett utvendig fra front og side', ['Leie av', 'Adria Altea 552 PK'], h='h1', eager=True, tag='Campingvogn til leie',
+       sub='Sommerutleie av campingvogn fra Overhalla i Namdalen. Moderne vogn med dobbeltseng foran og tre køyer bak, lett nok til å trekke med elbil.',
        cta=book(SHOP_VOGN, 'Lei Adria Altea'))}
 {facts([('opptil 7', 'soveplasser'), (f'1{NB}310 kg', 'egenvekt'), ('230 cm', 'bredde'), ('760 cm', 'lengde')])}
 {scene(c, 'adria-eksterior-4.jpg', 'Adria Altea 552 PK koblet til bil, klar for tur', ['Lett og smal,', 'enkel bak elbilen.'], cls='half r')}
@@ -550,7 +550,7 @@ def p_hytte(c):
     pris = 'Pris og ledige datoer finner du på Airbnb. Du kan også kontakte oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk tømmerhytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
-       sub=f'Tømmerhytte med to soverom og hems, kort vei til bakken. Alpint, langrenn og snøskuter i samme område. {pris}',
+       sub=f'Tømmerhytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
        cta=hytte_book())}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
@@ -737,7 +737,7 @@ def p_hytte_info():
             + section('<h2 id="kort">Kort fortalt</h2>' + kort, tint=True)
             + section('<h2 id="ankomst">Ankomst og parkering</h2>'
                       f'<figure style="margin:0"><img src="{BASE}/images/omr-hyttefelt.jpg" alt="{HF_ALT}" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px">'
-                      '<figcaption style="font-size:.92rem;padding-top:8px">Hytta er den øverste i hyttefeltet.</figcaption></figure>' + ankomst
+                      '<figcaption style="font-size:.92rem;padding-top:8px">Hyttefeltet ved Grong skisenter. Hytta ligger nær heisen og skistua. Se kartet nedenfor.</figcaption></figure>' + ankomst
                       + f'<figure style="margin:0"><img src="{BASE}/images/hytte-parkering.png" alt="Kart over Dunasetervegen med hytte nr. 14 ringet inn i svart og parkeringsområdene merket med rødt" loading="lazy" style="width:100%;max-width:820px;height:auto;display:block;border-radius:6px;border:1px solid var(--line)">'
                       '<figcaption style="font-size:.92rem;padding-top:8px">Hytta (nr. 14) er ringet inn i svart. Parkering er merket med rødt.</figcaption></figure>')
             + section('<h2 id="hytta">På hytta</h2>' + hytta, tint=True)
@@ -851,7 +851,7 @@ def p_om(c):
     return f"""<main><div class="wrap stack">
   <h1>Om oss</h1>
   <p class="lead">Namsen Utleie er et lokalt utleiefirma i Namdalen.</p>
-  <p>Vi leier ut campingvogn, snøskuter, henger og praktisk utstyr til privatpersoner og bedrifter. Vi legger vekt på enkel utleie, god tilgjengelighet og ryddige avtaler, enten du trenger utstyret en helg eller over lengre tid.</p>
+  <p>Vi leier ut en tømmerhytte ved Grong skisenter, og campingvogn, snøskuter, henger og praktisk utstyr til privatpersoner og bedrifter. Vi legger vekt på enkel utleie, god tilgjengelighet og ryddige avtaler, enten du trenger utstyret en helg eller over lengre tid.</p>
   <p>Namsen Utleie drives av Andreas K. Rian gjennom AKRI Holding AS og holder til i Overhalla kommune.</p>
   <a class="btn" href="{c.link('kontakt')}">Kontakt oss</a>
 </div></main>"""
@@ -897,20 +897,63 @@ def p_vilkar(c):
 BODY = {"": p_home, "utleie": p_utleie, "adria-altea-552-pk-galleri": p_vogn, "snoskuter": p_skuter, "henger": p_henger, "hytte": p_hytte,
         "racing-simulator": p_sim, "om-oss": p_om, "kontakt": p_kontakt, "vilkar": p_vilkar}
 
-OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snoskuter": "snoskuter-hero.jpg", "henger": "henger-side.jpg"}
+OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snoskuter": "snoskuter-hero.jpg", "henger": "henger-side.jpg",
+          "utleie": "hytte-vinter-dag.jpg", "adria-altea-552-pk-galleri": "adria-eksterior-1.jpg"}
 
+# Tittel (helst under ca. 60 tegn) og metabeskrivelse (ca. 120–160 tegn) per side. Lokale søkeord først.
 META = {
-    "": ("Hytte til leie ved Grong skisenter | Namsen Utleie", "Lei tømmerhytte ved Grong skisenter, med plass til 5+. Snøskuter, henger og campingvogn fra Namsen Utleie i Overhalla."),
-    "utleie": ("Utleie | Namsen Utleie", "Hytte ved Grong skisenter, og utleie av snøskuter, henger og campingvogn i Overhalla og Namdalen."),
-    "adria-altea-552-pk-galleri": ("Adria Altea 552 m/3 køyer | Namsen Utleie", "Lei Adria Altea 552 PK. Moderne og komfortabel campingvogn med praktiske løsninger for ferie og helgeturer."),
-    "snoskuter": ("Snøskuter | Namsen Utleie", "Lei Polaris snøskuter i Overhalla. Enkeltvis eller som pakke med henger."),
-    "henger": ("Henger | Namsen Utleie", "Lei lukket henger for snøskuter og varer i Overhalla."),
-    "racing-simulator": ("Racing-simulator | Namsen Utleie", "Lei profesjonell racing-simulator med Fanatec-utstyr og tre skjermer."),
-    "hytte": ("Hytte ved Grong skisenter | Namsen Utleie", "Lei tømmerhytte i Dunasetervegen 14 ved Grong skisenter. To soverom og hems, plass til 5+, gulvvarme."),
-    "om-oss": ("Om oss | Namsen Utleie", "Namsen Utleie er et lokalt utleiefirma i Namdalen, drevet av AKRI Holding AS."),
-    "kontakt": ("Kontakt | Namsen Utleie", "Kontakt Namsen Utleie på e-post eller telefon."),
-    "vilkar": ("Vilkår | Namsen Utleie", "Vilkår for utleie hos Namsen Utleie."),
+    "": ("Hytte til leie ved Grong skisenter | Namsen Utleie",
+         "Lei tømmerhytte ved Grong skisenter, kort vei til heis og skistue. Plass til 5+, gulvvarme og kodelås. Snøskuter, henger og campingvogn fra Overhalla."),
+    "utleie": ("Utleie i Namdalen: hytte, snøskuter, henger | Namsen Utleie",
+               "Hytteutleie ved Grong skisenter, og utleie av snøskuter, henger og campingvogn i Overhalla og Namdalen. Se priser og book på nett."),
+    "adria-altea-552-pk-galleri": ("Leie campingvogn i Namdalen | Adria Altea 552 PK",
+                                   f"Lei campingvogn i Overhalla og Namdalen. Adria Altea 552 PK med dobbeltseng, tre køyer og eget bad. Sommerutleie, {kr(6500)} per uke."),
+    "snoskuter": ("Leie snøskuter i Overhalla og Namdalen | Namsen Utleie",
+                  f"Lei Polaris snøskuter i Overhalla, nær Grong. SKS 800 og PRO RMK 850, alene eller i pakke med skuterhenger. Fra {kr(1990)} per døgn."),
+    "henger": ("Leie henger i Overhalla – skuter- og varehenger | Namsen Utleie",
+               f"Lei skuter- og varehenger i Overhalla. Til snøskuter, flyttelass og hageavfall. Fra {kr(700)} per døgn, henting i Overhalla."),
+    "racing-simulator": ("Leie racing-simulator i Namdalen | Namsen Utleie", "Lei profesjonell racing-simulator med Fanatec-utstyr og tre skjermer."),
+    "hytte": ("Hytteutleie ved Grong skisenter – hytte for 5+ | Namsen Utleie",
+              "Lei tømmerhytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5+, gulvvarme. Book på Airbnb eller direkte."),
+    "om-oss": ("Om Namsen Utleie – utleie i Overhalla og Namdalen", "Namsen Utleie er et lokalt utleiefirma i Overhalla, drevet av AKRI Holding AS. Hytte ved Grong skisenter, snøskuter, henger og campingvogn."),
+    "kontakt": ("Kontakt Namsen Utleie i Overhalla", "Kontakt Namsen Utleie på post@namsenutleie.no eller +47 95 94 68 55. Henting i Svalivegen 84, 7863 Overhalla."),
+    "vilkar": ("Vilkår for utleie | Namsen Utleie", "Vilkår for leie av snøskuter, henger, campingvogn og utstyr hos Namsen Utleie (AKRI Holding AS): betaling, ansvar, rengjøring og avbestilling."),
 }
+
+ORG = {
+    "@type": "LocalBusiness", "@id": DOMAIN + "/#firma", "name": "Namsen Utleie",
+    "legalName": "AKRI Holding AS", "url": DOMAIN + "/", "email": "post@namsenutleie.no", "telephone": "+4795946855",
+    "image": DOMAIN + "/images/hytte-vinter-kveld.jpg",
+    "address": {"@type": "PostalAddress", "streetAddress": "Svalivegen 84", "postalCode": "7863", "addressLocality": "Overhalla", "addressCountry": "NO"},
+    "areaServed": ["Overhalla", "Grong", "Namdalen", "Trøndelag"],
+    "identifier": {"@type": "PropertyValue", "propertyID": "Organisasjonsnummer", "value": "919050373"},
+}
+
+
+def jsonld(slug):
+    """Strukturerte data (schema.org). Bare fakta som også står på siden."""
+    url = DOMAIN + ("/" + slug + "/" if slug else "/")
+    g = [ORG, {"@type": "WebSite", "@id": DOMAIN + "/#nettsted", "url": DOMAIN + "/", "name": "Namsen Utleie", "inLanguage": "nb-NO", "publisher": {"@id": ORG["@id"]}}]
+    if slug == "hytte":
+        hytte = {
+            "@type": "House", "@id": url + "#hytta", "name": "Hytte ved Grong skisenter", "url": url,
+            "description": "Tømmerhytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5+: fire faste sengeplasser og sovesofa på hemsen.",
+            "image": [DOMAIN + "/images/" + f for f in ("hytte-vinter-kveld.jpg", "hytte-vinter-dag.jpg", "hytte-stue-kveld.jpg", "hytte-kjokken-2.jpg")],
+            "address": {"@type": "PostalAddress", "streetAddress": "Dunasetervegen 14", "postalCode": "7870", "addressLocality": "Grong", "addressCountry": "NO"},
+            "numberOfRooms": 2, "numberOfBedrooms": 2, "numberOfBathroomsTotal": 1,
+            "petsAllowed": True, "smokingAllowed": False,
+            "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
+                               for n in ("Gulvvarme", "Kjøkken", "Bad med dusj", "Overbygd veranda", "Selvbetjent innsjekk med kodelås")],
+            "containedInPlace": {"@type": "Place", "name": "Grong skisenter"},
+            "provider": {"@id": ORG["@id"]},
+        }
+        g.append(hytte)
+    if slug:
+        g.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Hjem", "item": DOMAIN + "/"},
+            {"@type": "ListItem", "position": 2, "name": PAGES[slug][1], "item": url}]})
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False) + '</script>'
+
 
 
 def header(c, cur):
@@ -951,14 +994,17 @@ def build_site():
         if slug in DRAFT:
             continue
         title, desc = META[slug]
-        url = DOMAIN + ("/" + slug if slug else "")
+        url = DOMAIN + ("/" + slug + "/" if slug else "/")  # GitHub Pages serverer mapper med skråstrek; uten gir det omdirigering
         urls.append(url)
+        og_img = OG_IMG.get(slug, 'adria-eksterior-1.jpg')
         doc = f"""<!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/{OG_IMG.get(slug, 'adria-eksterior-1.jpg')}">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/{og_img}">
+<meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
+{jsonld(slug)}
 {FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
 <body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}</body></html>
 """
@@ -974,11 +1020,14 @@ def build_site():
             f.write(_gjest_doc(title, fn()))
     with open(os.path.join(dist, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+                + "".join(f"  <url><loc>{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     with open(os.path.join(dist, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
     open(os.path.join(dist, ".nojekyll"), "w").close()
-    shutil.copy(os.path.join(dist, "index.html"), os.path.join(dist, "404.html"))
+    with open(os.path.join(dist, "index.html")) as f:  # 404-siden skal ikke indekseres som en kopi av forsiden
+        side404 = f.read().replace('<link rel="canonical" href="' + DOMAIN + '/">', '<meta name="robots" content="noindex">', 1)
+    with open(os.path.join(dist, "404.html"), "w") as f:
+        f.write(side404)
     with open(os.path.join(ROOT, "fetch-images.sh"), "w") as f:
         f.write("#!/bin/sh\n# Henter bilder som mangler i images/. Kjøres av GitHub Actions.\nset -u\nmkdir -p images\n")
         for name, src in IMAGES.items():
