@@ -471,7 +471,7 @@ def p_home(c):
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}
-{scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'], cls='half r',
+{scene(c, 'omr-bjorgan-luft.jpg', 'Grong skisenter og hyttefeltene på Bjørgan sett fra lufta en klar vinterdag', ['Midt i', 'skiområdet.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
 {webcams(c, 3, 'Slik ser det ut i bakken nå')}
 {gallery(c, 'Inne i hytta', [
@@ -669,6 +669,8 @@ def p_hytte(c):
      ('omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', 'Bakken i skumringen', '4/3'),
      ('omr-preparering.jpg', 'Tråkkemaskin i en nypreparert bakke mellom snødekte trær, sett fra lufta', 'Nypreparert bakke', '4/3'),
      ('omr-skog.jpg', 'Vintersol mellom høye furutrær i snødekt skog', 'Vintersol i skogen'),
+     ('omr-skispor.jpg', 'Furutrær og oppkjørt skispor i snøen under blå himmel', 'Skispor mellom furutrærne', '4/3'),
+     ('omr-baal.jpg', 'Kaffekopp og pølser på bålpanne en vinterkveld', 'Kaffe og pølser på bålpanna', '4/3'),
      ('omr-bu.jpg', 'Gammel værbitt bu med snø på taket og utsikt over dalen', 'Gammel bu i fjellet'),
      ('omr-anlegg.jpg', 'Skianlegget med parkering, heis og hytter sett fra lufta', 'Skianlegget fra lufta', '4/3')],
     text='Bildene er fra området rundt Grong skisenter.')}
@@ -692,7 +694,7 @@ def p_hytte(c):
       <li>Selvbetjent innsjekk med kodelås.</li></ul></div>
   </div>''', tint=True)}
 {section(f'<h2 class="rv">Leievilkår for hytta</h2><div>{terms}</div>')}
-{scene(c, 'omr-bakke-drone.jpg', 'Alpinbakken sett fra lufta i skumringen, med lys i hyttefeltet på sidene', ['Klar for', 'en vinterhelg?'],
+{scene(c, 'omr-skuter-fjell.jpg', 'Snøskuter på snødekt fjell med utsikt over dalen en solskinnsdag', ['Klar for', 'en vinterhelg?'],
        sub='Kombiner hytteturen med snøskuter og henger fra Namsen Utleie. Spørsmål? Kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.',
        cta=hytte_book() + f'<a class="btn ghost" href="{c.link("snoskuter")}">Se snøskuterne</a>')}
 {tiles(c, 'hytte')}
