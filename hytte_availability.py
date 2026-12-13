@@ -87,58 +87,96 @@ def snapshot(url):
 CALENDAR = snapshot(os.getenv("AIRBNB_HYTTE_ICAL_URL"))
 
 
+
 def calendar_markup(booking_url):
     if not CALENDAR or not booking_url:
         return ""
     data = html.escape(json.dumps(CALENDAR), quote=True)
     url = html.escape(booking_url, quote=True)
     return f'''<section class="panel" id="hytte-kalender" data-availability="{data}" aria-labelledby="hytte-kalender-tittel">
-      <h2 id="hytte-kalender-tittel">Når vil du til Bjørgan?</h2>
-      <p>Velg datoer for å se om noen av nettene er sperret. Airbnb bekrefter pris og tilgjengelighet.</p>
-      <div class="row" id="hytte-datovalg" style="display:none"><label>Ankomst <input type="date" id="hytte-ankomst"></label>
-        <label>Avreise <input type="date" id="hytte-avreise"></label></div>
-      <p role="status" id="hytte-datostatus">Sjekk oppdaterte datoer direkte på Airbnb.</p>
-      <small id="hytte-sist-oppdatert"></small>
-      <div class="row"><a class="btn" id="hytte-kalender-book" href="{url}">Se pris og bestill på Airbnb</a></div>
-      </section>''' + SCRIPT
+      <h2 id="hytte-kalender-tittel">Kalenderglimt</h2>
+      <p>Se hvilke netter som er sperret. Airbnb bekrefter ledighet, pris og bestilling.</p>
+      <div class="hc-month" id="hc-month" hidden>
+        <div class="hc-nav"><button type="button" id="hc-prev" aria-label="Forrige måned">&larr;</button>
+        <strong id="hc-title" aria-live="polite"></strong><button type="button" id="hc-next" aria-label="Neste måned">&rarr;</button></div>
+        <table aria-labelledby="hc-title"><thead><tr>
+          <th scope="col" aria-label="Mandag">Ma</th><th scope="col" aria-label="Tirsdag">Ti</th>
+          <th scope="col" aria-label="Onsdag">On</th><th scope="col" aria-label="Torsdag">To</th>
+          <th scope="col" aria-label="Fredag">Fr</th><th scope="col" aria-label="Lørdag">Lø</th><th scope="col" aria-label="Søndag">Sø</th>
+        </tr></thead><tbody id="hc-days"></tbody></table>
+        <div class="hc-legend"><span><b class="hc-open" aria-hidden="true"></b> Ikke sperret</span>
+          <span><b class="hc-block" aria-hidden="true"></b> Sperret</span></div>
+      </div>
+      <small id="hc-note" role="status">Sjekk oppdaterte datoer direkte på Airbnb.</small>
+      <div class="row"><a class="btn" href="{url}">Se pris og bestill på Airbnb</a></div>
+      </section>''' + STYLE + SCRIPT
+
+
+STYLE = """<style>
+#hytte-kalender .hc-month{max-width:30rem;width:100%}
+#hytte-kalender .hc-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.25rem}
+#hytte-kalender .hc-nav button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px;width:44px;height:44px;font:inherit;cursor:pointer}
+#hytte-kalender .hc-nav button:disabled{opacity:.4;cursor:default}
+#hytte-kalender table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
+#hytte-kalender th{font-size:.8rem;font-weight:600;color:var(--muted)}
+#hytte-kalender td{text-align:center;height:2.1rem;font-size:.9rem;border-radius:4px}
+#hytte-kalender .hc-open{background:#dcece3;color:#183b2c}
+#hytte-kalender .hc-block{background:#ead9d1;color:#713c32;text-decoration:line-through}
+#hytte-kalender .hc-inactive{color:var(--muted);opacity:.65}
+#hytte-kalender .hc-legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;margin-top:.35rem}
+#hytte-kalender .hc-legend span{display:flex;align-items:center;gap:.4rem}
+#hytte-kalender .hc-legend b{width:1em;height:1em;border-radius:3px}
+</style>"""
 
 
 SCRIPT = """<script>
 (() => {
   const box = document.getElementById('hytte-kalender');
   const {updated, through, blocked} = JSON.parse(box.dataset.availability);
-  const status = document.getElementById('hytte-datostatus');
   const stamp = Date.parse(updated);
+  const note = document.getElementById('hc-note');
   if (!Number.isFinite(stamp) || stamp > Date.now() + 300000 || Date.now() - stamp > 6 * 3600000) {
-    status.textContent = 'Kalenderen er ikke nylig oppdatert. Sjekk datoene direkte på Airbnb.';
+    note.textContent = 'Kalenderen er ikke nylig oppdatert. Sjekk datoene direkte på Airbnb.';
     return;
   }
-  const a = document.getElementById('hytte-ankomst');
-  const b = document.getElementById('hytte-avreise');
-  const link = document.getElementById('hytte-kalender-book');
-  const base = link.href;
-  const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Oslo', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
-  function nextDay(v) { const d=new Date(v+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1); return d.toISOString().slice(0,10); }
-  const dateText = v => new Intl.DateTimeFormat('nb-NO', {dateStyle:'medium', timeZone:'UTC'}).format(new Date(v+'T00:00:00Z'));
-  a.min=today; a.max=through; b.min=nextDay(today); b.max=through;
-  document.getElementById('hytte-datovalg').style.removeProperty('display');
-  document.getElementById('hytte-sist-oppdatert').textContent='Sist hentet fra Airbnb: '+new Intl.DateTimeFormat('nb-NO',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Oslo'}).format(stamp);
-  const upcoming=blocked.filter(([,end])=>end>today).slice(0,4);
-  const defaultText=upcoming.length ? 'Nærmeste sperringer (ankomst til avreise): '+upcoming.map(([start,end])=>dateText(start<today?today:start)+' til '+dateText(end)).join('; ')+'.' : 'Velg ankomst og avreise for å sjekke nettene.';
-  function update() {
-    link.href=base;
-    b.min=nextDay(a.value && a.value>=today ? a.value : today);
-    if (!a.value || !b.value) { status.textContent=defaultText; return; }
-    if (!(a.value >= today && a.value < b.value && b.value <= through)) {
-      status.textContent='Velg en avreise etter ankomst og innenfor perioden som vises.'; return;
+  const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const first = new Date(today.slice(0,7)+'-01T00:00:00Z');
+  const monthName = new Intl.DateTimeFormat('nb-NO',{month:'long',year:'numeric',timeZone:'UTC'});
+  const dayName = new Intl.DateTimeFormat('nb-NO',{dateStyle:'long',timeZone:'UTC'});
+  const prev = document.getElementById('hc-prev'), next = document.getElementById('hc-next');
+  const days = document.getElementById('hc-days');
+  let offset = 0;
+  function month(i){return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+i,1));}
+  function render(){
+    const m=month(offset), stop=month(offset+1);
+    const pad=(m.getUTCDay()+6)%7;
+    const count=Math.round((stop-m)/86400000);
+    const rows=document.createDocumentFragment();
+    for(let i=0;i<Math.ceil((pad+count)/7)*7;i++){
+      if(i%7===0)rows.appendChild(document.createElement('tr'));
+      const n=i-pad+1, cell=document.createElement('td');
+      if(n>=1&&n<=count){
+        const date=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth(),n));
+        const key=date.toISOString().slice(0,10);
+        const invalid=key<today||key>=through;
+        const hit=!invalid&&blocked.some(([start,end])=>start<=key&&key<end);
+        const state=invalid?'Utenfor visningsperioden':hit?'Sperret':'Ikke sperret';
+        cell.className=invalid?'hc-inactive':hit?'hc-block':'hc-open';
+        cell.textContent=String(n);
+        cell.setAttribute('aria-label',dayName.format(date)+': '+state);
+        cell.title=state;
+      }
+      rows.lastChild.appendChild(cell);
     }
-    const hit = blocked.some(([start, end]) => start < b.value && end > a.value);
-    if (hit) { status.textContent='Minst én natt i perioden er sperret. Prøv andre datoer.'; return; }
-    status.textContent='Ingen sperringer registrert for disse nettene. Bekreft på Airbnb.';
-    const url = new URL(base);
-    url.searchParams.set('check_in',a.value); url.searchParams.set('check_out',b.value);
-    link.href=url.href;
+    days.replaceChildren(rows);
+    document.getElementById('hc-title').textContent=monthName.format(m);
+    prev.disabled=offset===0;
+    next.disabled=stop.toISOString().slice(0,10)>=through;
   }
-  a.addEventListener('change',update); b.addEventListener('change',update); update();
+  prev.addEventListener('click',()=>{if(offset>0){offset--;render();}});
+  next.addEventListener('click',()=>{if(!next.disabled){offset++;render();}});
+  render();
+  document.getElementById('hc-month').hidden=false;
+  note.textContent='Sist hentet fra Airbnb: '+new Intl.DateTimeFormat('nb-NO',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Oslo'}).format(stamp);
 })();
 </script>"""
