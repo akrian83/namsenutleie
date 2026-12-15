@@ -236,7 +236,7 @@ els.forEach(function(e){io.observe(e)});})();
 </script>"""
 
 # ---------- Meta Pixel med samtykke ----------
-# Pixelen lastes ALDRI før besøkende har trykket «Godta». Avslag er like enkelt, og valget kan endres i bunnteksten
+# Pixelen lastes ALDRI før besøkende har valgt markedsføring og lagret valget. Avslag er like enkelt, og valget kan endres i bunnteksten
 # («Informasjonskapsler») eller på /personvern/. Ikke på gjestesidene (GJEST_SIDER).
 META_PIXEL_ID = "28447564444846204"  # Pixel «Namsen Utleie» i annonsekonto 1442301642944050. Tom streng = ingen sporing.
 HYTTE_ID = "hytte-dunasetervegen-14"
@@ -247,7 +247,8 @@ PIXEL_OBJEKT = {
     "snoskuter": {"ids": ["polaris-800-sks-155", "polaris-850-pro-rmk-155"], "name": "Snøskuter", "cat": "Snøskuter"},
     "henger": {"ids": ["snoskutertilhenger"], "name": "Skuter- og varehenger", "cat": "Henger"},
 }
-SAMTYKKE_VERSJON = 1  # Øk tallet hvis formålet med sporingen endres, så alle blir spurt på nytt.
+GA4_ID = "G-3VSCHT938J"
+SAMTYKKE_VERSJON = 2  # Øk tallet hvis formålet med sporingen endres, så alle blir spurt på nytt.
 
 SAMTYKKE_CSS = """
 #nu-samtykke{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;max-width:560px;margin:0 auto;background:var(--paper);color:var(--ink);
@@ -265,9 +266,21 @@ SAMTYKKE_CSS = """
 SAMTYKKE_JS = r"""<script>
 (function(){
 var ID='__PIXEL__',SIDE='__SIDE__',BASE='__BASE__',KEY='nu-samtykke',VER=__VER__,MAKS=365*864e5,d=document,w=window;
+var GA='__GA4__',GA_KEY='ga-disable-'+GA,GA_LASTET=false;
 var OBJ=__OBJ__,HYTTE='__HYTTE__',UK=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 function les(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===VER&&Date.now()-s.t<MAKS)return s;}catch(e){}return null;}
-function lagre(m){try{localStorage.setItem(KEY,JSON.stringify({v:VER,m:m?1:0,t:Date.now()}));}catch(e){}}
+function lagre(m,a){try{localStorage.setItem(KEY,JSON.stringify({v:VER,m:m?1:0,a:a?1:0,t:Date.now()}));}catch(e){}}
+function analyseOk(){var s=les();return !!(GA&&s&&s.a===1&&/^https:\/\/(www\.)?namsenutleie\.no$/.test(location.origin));}
+function analyse(){if(GA_LASTET||!analyseOk())return;GA_LASTET=true;w[GA_KEY]=false;
+w.dataLayer=w.dataLayer||[];function tag(){w.dataLayer.push(arguments);}
+var loc=new URL(location.pathname,location.origin),qs=new URLSearchParams(location.search);
+UK.forEach(function(k){var val=qs.get(k);if(val&&/^[a-zA-Z0-9_.~-]{1,100}$/.test(val))loc.searchParams.set(k,val);});
+var ref='';try{var r=new URL(d.referrer);if(/^https?:$/.test(r.protocol))ref=r.origin+'/';}catch(e){}
+tag('js',new Date());tag('config',GA,{allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000,cookie_update:false,send_page_view:false,page_location:loc.href,page_referrer:ref});
+tag('event','page_view',{send_to:GA,page_location:loc.href,page_referrer:ref,page_title:d.title});
+var script=d.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+GA;d.head.appendChild(script);}
+function slettGa(){w[GA_KEY]=true;var h=location.hostname,p=h.split('.'),dm=['',h];for(var i=0;i<p.length-1;i++)dm.push('.'+p.slice(i).join('.'));
+d.cookie.split(';').map(function(c){return c.trim().split('=')[0];}).filter(function(n){return /^_ga(?:_|$)/.test(n);}).forEach(function(n){dm.forEach(function(x){d.cookie=n+'=; Max-Age=0; path=/'+(x?'; domain='+x:'');});});}
 function ok(){var s=les();return !!(ID&&s&&s.m===1);}
 function eid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
 var lastet=false;
@@ -285,15 +298,17 @@ if(ok()){try{if(o)sessionStorage.setItem('nu-utm',JSON.stringify(o));else o=JSON
 function merk(){var o=utm();if(!o)return;d.querySelectorAll('a[href*="booqableshop.com"]').forEach(function(a){try{var u=new URL(a.href);
 if(UK.some(function(k){return u.searchParams.has(k);}))return;UK.forEach(function(k){if(o[k])u.searchParams.set(k,o[k]);});a.href=u.toString();}catch(e){}});}
 function banner(){var g=d.getElementById('nu-samtykke');if(g)g.remove();var s=les(),b=d.createElement('div');b.id='nu-samtykke';
-b.setAttribute('role','dialog');b.setAttribute('aria-label','Samtykke til måling av annonser');
-b.innerHTML='<p><b>Måling av annonser</b>Vi vil bruke Meta Pixel (Facebook og Instagram) til å måle hvordan annonsene våre virker, og til å vise annonser til besøkende. Det skjer bare hvis du godtar. <a href="'+BASE+'/personvern/">Les mer</a></p>'
-+(s?'<p class="nu-s">Ditt valg nå: '+(s.m===1?'godtatt':'avslått')+'.</p>':'')
-+'<div class="nu-k"><button type="button" data-v="0">Avslå</button><button type="button" data-v="1">Godta</button></div>';
-b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v!==null)velg(v==='1');});d.body.appendChild(b);}
-function velg(m){var for_=ok()||lastet;lagre(m);var b=d.getElementById('nu-samtykke');if(b)b.remove();
-if(m){last();merk();return;}
-slettFb();try{sessionStorage.removeItem('nu-utm');}catch(e){}
-if(for_){try{w.fbq&&w.fbq('consent','revoke');}catch(e){}location.reload();}}
+b.setAttribute('role','dialog');b.setAttribute('aria-label','Personvernvalg');
+b.innerHTML='<p><b>Personvernvalg</b>Velg hva vi får måle. Du kan endre valget senere under Informasjonskapsler. <a href="'+BASE+'/personvern/">Les mer</a></p>'
++'<p><label><input type="checkbox" name="nu-statistikk"'+(s&&s.a===1?' checked':'')+'> Nettsidestatistikk (Google Analytics): besøk og trafikkilder.</label></p>'
++'<p><label><input type="checkbox" name="nu-marked"'+(s&&s.m===1?' checked':'')+'> Markedsføring (Meta Pixel): annonsemåling og tilpassede annonser.</label></p>'
++'<div class="nu-k"><button type="button" data-v="0">Avslå alle</button><button type="button" data-v="1">Lagre valg</button></div>';
+b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v!==null)velg(v==='1'&&b.querySelector('[name=nu-marked]').checked,v==='1'&&b.querySelector('[name=nu-statistikk]').checked);});d.body.appendChild(b);}
+function velg(m,a){var metaVar=lastet,gaVar=GA_LASTET;lagre(m,a);var b=d.getElementById('nu-samtykke');if(b)b.remove();
+if(!m){slettFb();try{sessionStorage.removeItem('nu-utm');}catch(e){}if(metaVar){try{w.fbq&&w.fbq('consent','revoke');}catch(e){}}}
+if(!a)slettGa();
+if((!m&&metaVar)||(!a&&gaVar)){location.reload();return;}
+if(m){last();merk();}if(a)analyse();}
 var sist=0;
 d.addEventListener('click',function(e){var t=e.target.closest?e.target:e.target.parentElement;if(!t||!t.closest)return;
 if(t.closest('[data-samtykke]')){e.preventDefault();banner();return;}
@@ -309,8 +324,8 @@ spor('BookingKlikk',{content_ids:p.content_ids,content_type:'product',mottaker:a
 if(ab)spor('InitiateCheckout',p);
 if(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&(a.target||'_self')==='_self'){e.preventDefault();var href=a.href;setTimeout(function(){location.href=href;},300);}
 });
-var s=les();if(s&&s.m===1)last();else if(!s&&ID)banner();merk();
-w.addEventListener('pageshow',function(e){if(e.persisted&&!ok()&&lastet)location.reload();});
+var s=les();if(s){if(s.m===1)last();if(s.a===1)analyse();}else if(ID||GA){slettGa();banner();}merk();
+w.addEventListener('pageshow',function(e){if(e.persisted&&((!ok()&&lastet)||(!analyseOk()&&GA_LASTET)))location.reload();});
 })();
 </script>"""
 
@@ -320,7 +335,7 @@ def samtykke_js(slug):
         return ""
     obj = json.dumps(PIXEL_OBJEKT, ensure_ascii=False)
     return (SAMTYKKE_JS.replace("__PIXEL__", META_PIXEL_ID).replace("__SIDE__", slug).replace("__BASE__", BASE)
-            .replace("__VER__", str(SAMTYKKE_VERSJON)).replace("__OBJ__", obj).replace("__HYTTE__", HYTTE_ID))
+            .replace("__GA4__", GA4_ID).replace("__VER__", str(SAMTYKKE_VERSJON)).replace("__OBJ__", obj).replace("__HYTTE__", HYTTE_ID))
 
 
 class Ctx:
@@ -1008,8 +1023,11 @@ PERSONVERN = [
                                            "Merk: Nettbutikken vår hos Booqable (namsen-utleie.booqableshop.com), der snøskuter, henger og campingvogn bestilles, bruker også Meta Pixel. Der lastes den uten at du blir spurt først, fordi Booqable ikke har en samtykkeløsning for butikken. Den registrerer besøk, visning av produkter, handlekurv, start av betaling og fullførte bestillinger med beløp. Valget ditt på denne nettsiden gjelder ikke i nettbutikken.",
                                            "Grunnlaget er samtykke (personvernforordningen artikkel 6 nr. 1 bokstav a, og reglene om informasjonskapsler i ekomloven). Vi og Meta er felles ansvarlige for innsamlingen og overføringen til Meta. Metas videre bruk følger Metas egen personvernerklæring. Meta kan overføre opplysninger til USA. Meta Platforms, Inc. er sertifisert under EU–US Data Privacy Framework.",
                                            'Du kan når som helst trekke tilbake samtykket med knappen «Endre samtykke» øverst på denne siden eller «Informasjonskapsler» nederst på hver side. Da stopper målingen, og informasjonskapslene _fbp og _fbc slettes fra nettleseren.']),
+    ("Nettsidestatistikk med Google Analytics", ["Hvis du velger nettsidestatistikk, bruker vi Google Analytics 4 fra Google Ireland Limited for å måle sidevisninger og trafikkilder. Google får nettleser- og enhetsopplysninger, siden som vises, henvisende domene og eventuelle kampanjemerker. Vi sender ikke skjemaopplysninger, navn eller kontaktopplysninger. Google opplyser at IP-adresser ikke logges eller lagres i GA4.",
+                                                "Grunnlaget er samtykke. Analyseinformasjonskapslene (_ga og _ga_*) varer i opptil seks måneder. Du kan trekke tilbake samtykket under Informasjonskapsler; da slås målingen av og analyseinformasjonskapslene slettes fra nettleseren.",
+                                                'Google kan behandle opplysninger utenfor EØS. Les mer i <a href="https://policies.google.com/technologies/partner-sites?hl=no">Googles informasjon om partnernettsteder</a>.']),
     ("Annonselenker (UTM)", ["Lenker fra annonsene våre kan inneholde kampanjemerker (utm_source, utm_campaign og lignende). Har du godtatt måling, husker nettleseren disse merkene til du lukker fanen, og de legges på lenkene til nettbutikken hos Booqable. Merkene sier hvilken annonse du kom fra, ikke hvem du er."]),
-    ("Lagring i nettleseren", ["Valget ditt (godta eller avslå) lagres i nettleserens lokale lagring (nu-samtykke) i 12 måneder, så vi ikke spør på hver side. Dette er nødvendig for å huske valget ditt."]),
+    ("Lagring i nettleseren", ["Valgene dine for statistikk og markedsføring lagres i nettleserens lokale lagring (nu-samtykke) i 12 måneder, så vi ikke spør på hver side. Dette er nødvendig for å huske valget ditt."]),
     ("Andre tjenester på nettstedet", ["Nettstedet driftes på GitHub Pages (GitHub, Inc.). GitHub behandler IP-adresser for å levere sidene og sikre tjenesten.",
                                        "Skriftene lastes fra Google Fonts. Nettleseren din henter dem fra Googles servere, og Google mottar da IP-adressen din.",
                                        "Webkameraene fra Grong skisenter vises fra tjenesten rtsp.me. Når en side med webkamera lastes, mottar tjenesten IP-adressen din."]),
