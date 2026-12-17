@@ -648,6 +648,9 @@ def hytte_terms():
 
 
 def p_hytte(c):
+    from hytte_availability import calendar_markup
+    calendar = calendar_markup(AIRBNB_HYTTE)
+    availability = section(calendar, tint=True) if calendar else ""
     terms = "".join(acc(f"{i}. {h}", f'<ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul>')
                     for i, (h, items) in enumerate(hytte_terms(), 1))
     pris = 'Pris og ledige datoer finner du på Airbnb. Du kan også kontakte oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Send oss en forespørsel om datoer, så svarer vi med pris.'
@@ -655,6 +658,7 @@ def p_hytte(c):
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk hytte en vinterkveld, med lys over døra, stoler på verandaen og rimfrost i trærne', ['Hytte ved', 'Grong skisenter'], cls='split', h='h1', eager=True, tag='Til leie',
        sub=f'Hytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
        cta=hytte_book())}
+{availability}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
 {facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}

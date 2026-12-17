@@ -1,0 +1,27 @@
+name: Sjekk Bjørgan-kalender (ingen publisering)
+on:
+  push:
+    branches: [bjorgan-airbnb-kalender]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifiser kilden uten å logge lenke eller datoer
+        env:
+          AIRBNB_HYTTE_ICAL_URL: ${{ secrets.AIRBNB_HYTTE_ICAL_URL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          if not os.environ.get('AIRBNB_HYTTE_ICAL_URL'):
+              raise SystemExit('Mangler AIRBNB_HYTTE_ICAL_URL.')
+          import hytte_availability as h
+          import build
+          if h.CALENDAR is None:
+              raise SystemExit('Airbnb-kilden kunne ikke verifiseres.')
+          page = h.calendar_markup(build.AIRBNB_HYTTE)
+          assert 'Kalenderglimt' in page and 'data-availability' in page
+          print('Airbnb-kilde og kalenderutkast verifisert.')
+          PY
