@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bygger namsenutleie.no som statisk nettsted (dist/) og en én-fils forhåndsvisning (preview/index.html)."""
-import os, re, shutil, html, zipfile, json, datetime
+import os
+import hashlib, re, shutil, html, zipfile, json, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOMAIN = "https://www.namsenutleie.no"
@@ -213,17 +214,6 @@ details.acc .inner{padding:0 0 24px;max-width:65ch}
 .site-foot a{color:var(--on-deep)}
 .site-foot address{font-style:normal}
 .site-foot .stack{gap:10px}
-.shot img,figure>img{cursor:zoom-in}
-#nu-lb{position:fixed;inset:0;z-index:2000;background:rgba(6,12,9,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:56px 12px 16px;touch-action:pan-y}
-#nu-lb.on{display:flex}
-#nu-lb img{max-width:100%;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);object-fit:contain;cursor:zoom-out;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#nu-lb p{color:#e8e4da;font-size:1rem;margin:12px 0 0;text-align:center;min-height:1.4em}
-#nu-lb button{position:absolute;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;font:400 26px/1 var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
-#nu-lb button:hover{background:rgba(0,0,0,.75)}
-#nu-lb button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
-#nu-lb .x{top:10px;right:10px}#nu-lb .f{left:10px;top:50%;margin-top:-24px}#nu-lb .n{right:10px;top:50%;margin-top:-24px}
-#nu-lb.en .f,#nu-lb.en .n{display:none}
-@media (max-width:600px){#nu-lb .f,#nu-lb .n{top:auto;bottom:14px;margin-top:0}}
 @media (prefers-reduced-motion:no-preference){
   .btn{transition:filter .15s}
   .js .rv{opacity:0;transform:translateY(24px);transition:opacity 1.1s ease,transform 1.1s ease;transition-delay:calc(var(--i,0)*.22s)}
@@ -249,6 +239,7 @@ els.forEach(function(e){io.observe(e)});})();
 # Bildevisning: klikk på et bilde i innholdet (ikke bakgrunnsbilder) åpner det i stort format. Piler/sveip blar i samme galleri, Esc lukker.
 JS_LIGHTBOX = """<script>
 (function(){var d=document,sel='.shot img,figure>img',lb,im,cap,list=[],i=0,last;
+var st=d.createElement('style');st.textContent='.shot img,figure>img{cursor:zoom-in}#nu-lb{position:fixed;inset:0;z-index:2000;background:rgba(6,12,9,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:56px 12px 16px;touch-action:pan-y}#nu-lb.on{display:flex}#nu-lb img{max-width:100%;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);object-fit:contain;cursor:zoom-out;box-shadow:0 10px 40px rgba(0,0,0,.5)}#nu-lb p{color:#e8e4da;font-size:1rem;margin:12px 0 0;text-align:center;min-height:1.4em}#nu-lb button{position:absolute;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;font:400 26px/1 var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}#nu-lb button:hover{background:rgba(0,0,0,.75)}#nu-lb button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}#nu-lb .x{top:10px;right:10px}#nu-lb .f{left:10px;top:50%;margin-top:-24px}#nu-lb .n{right:10px;top:50%;margin-top:-24px}#nu-lb.en .f,#nu-lb.en .n{display:none}@media (max-width:600px){#nu-lb .f,#nu-lb .n{top:auto;bottom:14px;margin-top:0}}';d.head.appendChild(st);
 function build(){lb=d.createElement('div');lb.id='nu-lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Bildevisning');
 lb.innerHTML='<button class="x" type="button" aria-label="Lukk">&#215;</button><button class="f" type="button" aria-label="Forrige bilde">&#8249;</button><button class="n" type="button" aria-label="Neste bilde">&#8250;</button><img alt=""><p></p>';
 d.body.appendChild(lb);im=lb.querySelector('img');cap=lb.querySelector('p');
@@ -814,7 +805,7 @@ def _gjest_doc(title, body):
     return f"""<!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive"><title>{title} | Namsen Utleie</title>
-{FONTS}<link rel="stylesheet" href="{BASE}/style.css"><style>{GJEST_CSS}</style></head>
+{FONTS}<link rel="stylesheet" href="{BASE}/style.css?v={CSS_V}"><style>{GJEST_CSS}</style></head>
 <body><div class="gh"><div class="wrap"><a class="mark" href="{BASE}/">Namsen <span>Utleie</span></a></div></div>
 {body}
 <footer class="site-foot"><div class="wrap"><p>Namsen Utleie (AKRI Holding AS) · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a> · <a href="tel:+4795946855">+47 95 94 68 55</a></p>
@@ -1177,11 +1168,16 @@ def footer(c):
 </div></footer>"""
 
 
+CSS_V = ""
+
+
 def build_site():
     dist = os.path.join(ROOT, "dist")
     shutil.rmtree(dist, ignore_errors=True)
     os.makedirs(os.path.join(dist, "images"))
     c = Ctx(False)
+    global CSS_V
+    CSS_V = hashlib.md5((CSS + SAMTYKKE_CSS).encode()).hexdigest()[:8]
     with open(os.path.join(dist, "style.css"), "w") as f:
         f.write(CSS.strip() + "\n" + SAMTYKKE_CSS.strip() + "\n")
     urls = []
@@ -1200,7 +1196,7 @@ def build_site():
 <meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/images/{og_img}">
 <meta name="google-site-verification" content="HFI8kC4AWY1dNSrOI0LtaVZHcxh3-1EM1dCLxW9t1O4"><meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
 {jsonld(slug)}
-{FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
+{FONTS}<link rel="stylesheet" href="{BASE}/style.css?v={CSS_V}"></head>
 <body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}{JS_LIGHTBOX}{samtykke_js(slug)}</body></html>
 """
         doc = re.sub(r'\s*<mark class="todo">.*?</mark>', '', doc)  # gule utfyllingsfelt vises bare i forhåndsvisningen
