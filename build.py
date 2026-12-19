@@ -257,6 +257,10 @@ SAMTYKKE_CSS = """
 #nu-samtykke .nu-k{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #nu-samtykke button{font:600 .95rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:14px 10px;border-radius:2px;cursor:pointer;
   background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);min-height:44px}
+#nu-samtykke button.nu-sek{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+#nu-samtykke button.nu-sek:hover{border-color:var(--ink)}
+#nu-samtykke details{margin:12px 0 0;font-size:.9rem}#nu-samtykke summary{cursor:pointer;color:var(--muted);text-decoration:underline}
+#nu-samtykke details p{margin:10px 0 0}#nu-samtykke details button{margin-top:10px;width:100%}
 #nu-samtykke button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 #nu-samtykke .nu-s{font-size:.85rem;color:var(--muted);margin:-6px 0 12px}
 .site-foot button.lenke,.lenke{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
@@ -300,10 +304,13 @@ if(UK.some(function(k){return u.searchParams.has(k);}))return;UK.forEach(functio
 function banner(){var g=d.getElementById('nu-samtykke');if(g)g.remove();var s=les(),b=d.createElement('div');b.id='nu-samtykke';
 b.setAttribute('role','dialog');b.setAttribute('aria-label','Personvernvalg');
 b.innerHTML='<p><b>Personvernvalg</b>Velg hva vi får måle. Du kan endre valget senere under Informasjonskapsler. <a href="'+BASE+'/personvern/">Les mer</a></p>'
++'<div class="nu-k"><button type="button" class="nu-sek" data-v="0">Avslå alle</button><button type="button" data-v="2">Godta alle</button></div>'
++'<details><summary>Tilpass valg</summary>'
 +'<p><label><input type="checkbox" name="nu-statistikk"'+(s&&s.a===1?' checked':'')+'> Nettsidestatistikk (Google Analytics): besøk og trafikkilder.</label></p>'
 +'<p><label><input type="checkbox" name="nu-marked"'+(s&&s.m===1?' checked':'')+'> Markedsføring (Meta Pixel): annonsemåling og tilpassede annonser.</label></p>'
-+'<div class="nu-k"><button type="button" data-v="0">Avslå alle</button><button type="button" data-v="1">Lagre valg</button></div>';
-b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v!==null)velg(v==='1'&&b.querySelector('[name=nu-marked]').checked,v==='1'&&b.querySelector('[name=nu-statistikk]').checked);});d.body.appendChild(b);}
++'<button type="button" class="nu-sek" data-v="1">Lagre valg</button></details>';
+b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v===null)return;
+if(v==='2')velg(true,true);else velg(v==='1'&&b.querySelector('[name=nu-marked]').checked,v==='1'&&b.querySelector('[name=nu-statistikk]').checked);});d.body.appendChild(b);}
 function velg(m,a){var metaVar=lastet,gaVar=GA_LASTET;lagre(m,a);var b=d.getElementById('nu-samtykke');if(b)b.remove();
 if(!m){slettFb();try{sessionStorage.removeItem('nu-utm');}catch(e){}if(metaVar){try{w.fbq&&w.fbq('consent','revoke');}catch(e){}}}
 if(!a)slettGa();
@@ -1020,7 +1027,7 @@ PERSONVERN = [
                                       "Snøskuter, henger og campingvogn bestilles i nettbutikken vår hos Booqable. Hytta bestilles gjennom Airbnb. Der gjelder også Booqables og Airbnbs egne personvernerklæringer. Vi får opplysningene som trengs for å gjennomføre leieforholdet.",
                                       "Opplysninger om bestillinger oppbevares så lenge det er nødvendig for leieforholdet, og ellers så lenge bokføringsregelverket krever."]),
     ("Måling av annonser med Meta Pixel", ["Hvis du godtar det, bruker vi Meta Pixel fra Meta Platforms Ireland Ltd. (Facebook og Instagram). Den måler hvordan annonsene våre virker og gjør det mulig å vise annonser til personer som har besøkt nettstedet.",
-                                           "Pixelen lastes ikke før du har trykket «Godta». Uten samtykke sendes ingenting til Meta fra nettstedet vårt.",
+                                           "Pixelen lastes ikke før du har trykket «Godta alle» eller krysset av for markedsføring og lagret valget. Uten samtykke sendes ingenting til Meta fra nettstedet vårt.",
                                            "Med samtykke registreres hvilke sider du besøker, når du ser på et utleieobjekt, når du trykker deg videre til bestilling hos Booqable eller Airbnb, og når du trykker på e-postadressen eller telefonnummeret vårt. Meta mottar i tillegg IP-adresse og opplysninger om nettleser og enhet, og setter informasjonskapslene _fbp og _fbc (inntil 90 dager).",
                                            "Vi sender ikke navn, e-postadresse eller telefonnummer til Meta.",
                                            "Merk: Nettbutikken vår hos Booqable (namsen-utleie.booqableshop.com), der snøskuter, henger og campingvogn bestilles, bruker også Meta Pixel. Der lastes den uten at du blir spurt først, fordi Booqable ikke har en samtykkeløsning for butikken. Den registrerer besøk, visning av produkter, handlekurv, start av betaling og fullførte bestillinger med beløp. Valget ditt på denne nettsiden gjelder ikke i nettbutikken.",
