@@ -213,6 +213,17 @@ details.acc .inner{padding:0 0 24px;max-width:65ch}
 .site-foot a{color:var(--on-deep)}
 .site-foot address{font-style:normal}
 .site-foot .stack{gap:10px}
+.shot img,figure>img{cursor:zoom-in}
+#nu-lb{position:fixed;inset:0;z-index:2000;background:rgba(6,12,9,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:56px 12px 16px;touch-action:pan-y}
+#nu-lb.on{display:flex}
+#nu-lb img{max-width:100%;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);object-fit:contain;cursor:zoom-out;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#nu-lb p{color:#e8e4da;font-size:1rem;margin:12px 0 0;text-align:center;min-height:1.4em}
+#nu-lb button{position:absolute;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;font:400 26px/1 var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#nu-lb button:hover{background:rgba(0,0,0,.75)}
+#nu-lb button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+#nu-lb .x{top:10px;right:10px}#nu-lb .f{left:10px;top:50%;margin-top:-24px}#nu-lb .n{right:10px;top:50%;margin-top:-24px}
+#nu-lb.en .f,#nu-lb.en .n{display:none}
+@media (max-width:600px){#nu-lb .f,#nu-lb .n{top:auto;bottom:14px;margin-top:0}}
 @media (prefers-reduced-motion:no-preference){
   .btn{transition:filter .15s}
   .js .rv{opacity:0;transform:translateY(24px);transition:opacity 1.1s ease,transform 1.1s ease;transition-delay:calc(var(--i,0)*.22s)}
@@ -233,6 +244,26 @@ var els=d.querySelectorAll('.rv,.scene');
 if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in','on')});return;}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in','on');io.unobserve(e.target);}})},{threshold:.2});
 els.forEach(function(e){io.observe(e)});})();
+</script>"""
+
+# Bildevisning: klikk på et bilde i innholdet (ikke bakgrunnsbilder) åpner det i stort format. Piler/sveip blar i samme galleri, Esc lukker.
+JS_LIGHTBOX = """<script>
+(function(){var d=document,sel='.shot img,figure>img',lb,im,cap,list=[],i=0,last;
+function build(){lb=d.createElement('div');lb.id='nu-lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Bildevisning');
+lb.innerHTML='<button class="x" type="button" aria-label="Lukk">&#215;</button><button class="f" type="button" aria-label="Forrige bilde">&#8249;</button><button class="n" type="button" aria-label="Neste bilde">&#8250;</button><img alt=""><p></p>';
+d.body.appendChild(lb);im=lb.querySelector('img');cap=lb.querySelector('p');
+lb.querySelector('.x').onclick=close;lb.querySelector('.f').onclick=function(e){e.stopPropagation();go(-1)};lb.querySelector('.n').onclick=function(e){e.stopPropagation();go(1)};
+lb.addEventListener('click',function(e){if(e.target===lb||e.target===im)close()});
+var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50&&list.length>1){go(dx<0?1:-1)}},{passive:true});}
+function show(){var t=list[i],f=t.closest('figure'),c=f&&f.querySelector('figcaption');im.src=t.currentSrc||t.src;im.alt=t.alt;cap.textContent=c?c.textContent:'';}
+function go(n){i=(i+n+list.length)%list.length;show()}
+function open(t){if(!lb)build();var g=t.closest('.gal,.strip');list=g?[].slice.call(g.querySelectorAll(sel)):[t];i=Math.max(0,list.indexOf(t));
+lb.classList.toggle('en',list.length<2);show();last=d.activeElement;lb.classList.add('on');d.documentElement.style.overflow='hidden';lb.querySelector('.x').focus();}
+function close(){lb.classList.remove('on');d.documentElement.style.overflow='';im.removeAttribute('src');if(last&&last.focus)last.focus()}
+d.addEventListener('keydown',function(e){if(!lb||!lb.classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+d.querySelectorAll(sel).forEach(function(t){if(t.closest('a'))return;t.tabIndex=0;t.setAttribute('role','button');t.title='Vis større';
+t.addEventListener('click',function(){open(t)});t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(t)}})});})();
 </script>"""
 
 # ---------- Meta Pixel med samtykke ----------
@@ -787,7 +818,7 @@ def _gjest_doc(title, body):
 <body><div class="gh"><div class="wrap"><a class="mark" href="{BASE}/">Namsen <span>Utleie</span></a></div></div>
 {body}
 <footer class="site-foot"><div class="wrap"><p>Namsen Utleie (AKRI Holding AS) · <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a> · <a href="tel:+4795946855">+47 95 94 68 55</a></p>
-<p>Denne siden er for gjester med bekreftet bestilling.</p></div></footer></body></html>
+<p>Denne siden er for gjester med bekreftet bestilling.</p></div></footer>{JS_LIGHTBOX}</body></html>
 """
 
 
@@ -1170,7 +1201,7 @@ def build_site():
 <meta name="google-site-verification" content="HFI8kC4AWY1dNSrOI0LtaVZHcxh3-1EM1dCLxW9t1O4"><meta property="og:site_name" content="Namsen Utleie"><meta property="og:locale" content="nb_NO"><meta name="twitter:card" content="summary_large_image">
 {jsonld(slug)}
 {FONTS}<link rel="stylesheet" href="{BASE}/style.css"></head>
-<body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}{samtykke_js(slug)}</body></html>
+<body>{header(c, slug)}{BODY[slug](c)}{footer(c)}{JS_REVEAL}{JS_LIGHTBOX}{samtykke_js(slug)}</body></html>
 """
         doc = re.sub(r'\s*<mark class="todo">.*?</mark>', '', doc)  # gule utfyllingsfelt vises bare i forhåndsvisningen
         d = os.path.join(dist, slug)
@@ -1238,7 +1269,7 @@ def build_preview():
   }}
   window.addEventListener('hashchange',show); show();
 }})();
-</script>{JS_REVEAL}</body></html>
+</script>{JS_REVEAL}{JS_LIGHTBOX}</body></html>
 """
     os.makedirs(os.path.join(ROOT, "preview"), exist_ok=True)
     with open(os.path.join(ROOT, "preview", "index.html"), "w") as f:
