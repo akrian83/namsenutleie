@@ -106,6 +106,7 @@ main .scene .wrap{padding-top:0;padding-bottom:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
 .card .body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card .btn{margin-top:auto}
+.card a.cardimg{display:block;overflow:hidden}.card a.cardimg img{transition:transform .6s ease}.card a.cardimg:hover img{transform:scale(1.04)}
 .card h2{font-size:1.9rem}
 .price{font:600 1.1rem/1.2 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
 .tag{font:600 .78rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);max-width:none}
@@ -985,7 +986,7 @@ def p_utleie(c):
                      ("Pris på Airbnb <small>eller kontakt oss direkte</small>" if AIRBNB_HYTTE else "Pris <small>etter avtale</small>")))
     rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
-        f'<article class="card">{c.img(f, alt) if f else ""}<div class="body"><h2>{t}</h2><p>{d}</p><p class="price">{pr}</p>'
+        f'<article class="card">{(f'<a class="cardimg" href="{c.link(s)}" tabindex="-1" aria-hidden="true">' + c.img(f, alt) + '</a>') if f else ""}<div class="body"><h2>{t}</h2><p>{d}</p><p class="price">{pr}</p>'
         f'<a class="btn" href="{c.link(s)}">Se detaljer og book</a></div></article>' for s, f, alt, t, d, pr in rows if c.live(s))
     return f"""<main><div class="wrap stack" style="gap:24px">
   <h1>Utleie i Overhalla og Namdalen</h1>
