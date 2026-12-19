@@ -490,10 +490,12 @@ def p_home(c):
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
 {webcams(c, 3, 'Slik ser det ut i bakken nå')}
 {gallery(c, 'Inne i hytta', [
-    ('hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Stue med hjørnesofa', '4/3'),
-    ('hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, stekeovn, platetopp og vask under vinduet', 'Kjøkken', '4/3'),
+    ('hytte-stue-sofa.jpg', 'Stue med hjørnesofa, pyntede puter, salongbord og lysslynge rundt speilet', 'Stue med hjørnesofa', '4/3'),
+    ('hytte-spis.jpg', 'Hvitt spisebord med saueskinn på benkene foran grønne gardiner', 'Spiseplass', '4/3'),
+    ('hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, kaffetrakter og vask under vinduet', 'Kjøkken', '4/3'),
     ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
-    ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng')],
+    ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng'),
+    ('hytte-bad.jpg', 'Flislagt bad med dusj, servant og toalett', 'Bad med dusj')],
     text=f'To soverom og hems, kjøkken og stue med hjørnesofa. <a href="{hytte}">Alt om hytta</a>.')}
 {duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
      f'<p>Lei snøskuter og skuterhenger hos oss i Overhalla, og kjør i merkede løyper rundt Grong. Pakke med skuter og henger er ca. 10{NB}% rimeligere enn å leie hver for seg.</p>',
@@ -660,16 +662,17 @@ def p_hytte(c):
 {hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
-{duo(c, 'hytte-stue-kveld.jpg', 'Stue med hjørnesofa, salongbord og lysslynge rundt speilet en vinterkveld', 'Samles i stua',
+{duo(c, 'hytte-stue-sofa.jpg', 'Stue med hjørnesofa, pyntede puter, salongbord og lysslynge rundt speilet en vinterkveld', 'Samles i stua',
      '<p>Hjørnesofa, TV og spiseplass i samme rom. Kveldsmat, kortspill og en film når bakken har stengt for dagen.</p>', tag='Stue', ratio='4/3')}
-{scene(c, 'hytte-stue-2.jpg', 'Hjørnesofa mot brun panelvegg under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
-{duo(c, 'hytte-kjokken-2.jpg', 'Kjøkken med hvite skap, mørk benkeplate, innebygd stekeovn, platetopp og vask under vinduet', 'Lag maten sammen',
+{scene(c, 'hytte-stue-oversikt.jpg', 'Stua med spisebord, saueskinn, hjørnesofa og lysslynge under skrått hvitt tak', ['Høyt under taket,', 'lavt i skuldrene.'], cls='split')}
+{duo(c, 'hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, platetopp, kaffetrakter og vask under vinduet', 'Lag maten sammen',
      '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
-{duo(c, 'hytte-spis-kveld.jpg', 'Hvitt spisebord med to benker foran vinduet i stua, med sofaen i bakgrunnen', 'Plass rundt bordet',
+{duo(c, 'hytte-spis.jpg', 'Hvitt spisebord med saueskinn på benkene, grønne gardiner og vinduer mot vinterkvelden', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
-{gallery(c, 'Soverom',
+{gallery(c, 'Soverom og bad',
     [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
      ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
+     ('hytte-bad.jpg', 'Flislagt bad med dusj, servant og toalett', 'Bad med dusj og toalett'),
 ],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
 {duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
@@ -1092,7 +1095,7 @@ def jsonld(slug):
         hytte = {
             "@type": "House", "@id": url + "#hytta", "name": "Hytte ved Grong skisenter", "url": url,
             "description": "Hytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5+: fire faste sengeplasser og sovesofa på hemsen.",
-            "image": [DOMAIN + "/images/" + f for f in ("hytte-vinter-kveld.jpg", "hytte-vinter-dag.jpg", "hytte-stue-kveld.jpg", "hytte-kjokken-2.jpg")],
+            "image": [DOMAIN + "/images/" + f for f in ("hytte-vinter-kveld.jpg", "hytte-vinter-dag.jpg", "hytte-stue-sofa.jpg", "hytte-spis.jpg", "hytte-kjokken.jpg")],
             "address": {"@type": "PostalAddress", "streetAddress": "Dunasetervegen 14", "postalCode": "7870", "addressLocality": "Grong", "addressCountry": "NO"},
             "numberOfRooms": 2, "numberOfBedrooms": 2, "numberOfBathroomsTotal": 1,
             "petsAllowed": True, "smokingAllowed": False,
