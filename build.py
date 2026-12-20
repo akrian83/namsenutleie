@@ -1232,6 +1232,10 @@ def build_site():
                 shutil.copytree(sp, os.path.join(dist, "images", fn))
             else:
                 shutil.copy(sp, os.path.join(dist, "images", fn))
+    # /sjakk/: frittstående sjakktrener (Stockfish + GoChess-brett). Kopieres som den er, ikke i sitemap, merket noindex.
+    src_sjakk = os.path.join(ROOT, "sjakk")
+    if os.path.isdir(src_sjakk):
+        shutil.copytree(src_sjakk, os.path.join(dist, "sjakk"))
     zpath = os.path.join(ROOT, "namsenutleie-nettsted.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for base, _, files in os.walk(dist):
