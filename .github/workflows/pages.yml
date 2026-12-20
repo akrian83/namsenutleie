@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */2 * * *'
 permissions:
   contents: write
   pages: write
@@ -21,6 +23,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - name: Hent bilder som mangler
+        if: github.event_name != 'schedule'
         run: |
           python3 build.py >/dev/null
           sh fetch-images.sh
@@ -34,6 +37,8 @@ jobs:
             git add images && git commit -m "Legg til bilder" && git push
           fi
       - name: Bygg
+        env:
+          AIRBNB_HYTTE_ICAL_URL: ${{ secrets.AIRBNB_HYTTE_ICAL_URL }}
         run: SITE_BASE="${{ steps.pages.outputs.base_path }}" python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
