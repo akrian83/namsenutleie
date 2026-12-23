@@ -755,7 +755,7 @@ def p_hytte(c):
 HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
 WIFI_NETT = "Dunasetervegen14"
-WIFI_PASS = "Duna2027"  # Andreas 11.12: skal stå på infosiden.
+# Wifi-passordet skal IKKE stå på nettsiden eller i repoet (Andreas 23.12). Gjester får det via Airbnb.
 UTSJEKK_SKJEMA = "https://docs.google.com/forms/d/e/1FAIpQLSfjqziGocBXQbcQOA_ZYE62OnLslEbUkvAVjR2JfPbo10xhqA/viewform"  # Lenke til Google Skjema. Når satt, sender /hytte/utsjekk/ gjestene dit.
 UTSJEKK_EPOST = "post@namsenutleie.no"  # FormSubmit sender utsjekkene hit. Første innsending gir en aktiveringsepost.
 UTSJEKK_OPPGAVER = [
@@ -830,10 +830,7 @@ KAFFE = acc("Slik bruker du kaffetrakteren", (
 
 
 def p_hytte_info():
-    if WIFI_PASS:
-        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passord: <b>{WIFI_PASS}</b>"
-    else:
-        wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passordet står oppgitt på hytta."
+    wifi = f"Nettverk: <b>{WIFI_NETT}</b> · Passordet får du av oss før ankomst."
     kort = _spec([
         ("Adresse", f'{HYTTE_ADR} · <a href="{HYTTE_KART}">Åpne i kart</a>'),
         ("Innsjekk", "Fra kl. 14. Søndager fra kl. 18."),
