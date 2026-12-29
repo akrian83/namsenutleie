@@ -850,7 +850,7 @@ def p_hytte_info():
         ("Elbil", "Det er ikke tillatt å lade elbil fra hytta."),
     ])
     hytta = _spec([
-        ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
+        ("Oppvarming", 'Elektrisk, med gulvvarme og panelovn. Se <a href="#varme">Varme i hytta</a>.'),
         ("Kjøkken", "Basis kjøkkenutstyr, vannkoker, kaffetrakter og presskanne."),
         ("Bad", "Bad med dusj og toalett."),
         ("TV i stua", "Smart-TV med apper for strømming. Logg inn med egne kontoer, og husk å logge ut før dere drar."),
@@ -861,13 +861,13 @@ def p_hytte_info():
     ])
     varme = _spec([
         ("Når dere kommer", "Hytta er varmet opp før dere kommer."),
-        ("Slik justeres varmen", "Juster temperaturen på termostatene med 1–2 grader opp eller ned. Ikke slå av varmen, og ikke bruk ECO-modus."),
-        ("Automatisk styring", "Termostatene går automatisk tilbake til normal innstilling to ganger i døgnet. Store endringer varer derfor ikke."),
+        ("Varmekilder", "Gulvvarme i stua, på badet og i yttergangen, pluss en panelovn i stua."),
+        ("Slik justeres varmen", "Juster temperaturen på termostatene med 1–2 grader opp eller ned. Ikke slå av varmen, og ikke bruk ECO-modus. Gulvvarme er treg, og endringer merkes først etter flere timer. Det er derfor best å la temperaturen stå."),
         ("Vinduer og dører", "Hold vinduer og ytterdør lukket. Står de åpne i kulda, slår termostatene av varmen en stund."),
         ("Soverommene", "Soverommene har ikke egen varme. La dørene stå åpne, så kommer varmen inn fra stua."),
-        ("Sikkerhet", "Ikke dekk til varmeovner eller tørk klær på dem."),
-        ("Kaldt eller feil?", 'Er det kaldt, eller viser en termostat feil, ta kontakt på Airbnb eller på telefon <a href="tel:+4795946855">95 94 68 55</a>. Vi får varsel hvis en termostat slås av eller bytter modus.'),
-        ("Når dere drar", "La varmen stå på. Hytta settes automatisk i sparemodus."),
+        ("Sikkerhet", "Ikke dekk til panelovnen eller tørk klær på den."),
+        ("Kaldt eller feil?", 'Er det kaldt, eller viser en termostat feil, <a href="#kontakt">kontakt utleier</a>.'),
+        ("Når dere drar", "Ikke skru av varmen. Hytta settes automatisk i sparemodus etter avreise."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
@@ -877,7 +877,7 @@ def p_hytte_info():
     avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
                '<p>Vask og rydd først. Ta vannet til slutt, siden dere trenger vannet til vaskingen.</p>'
                '<p><b>Vann:</b> Skru igjen hovedkranen på badet ved toalettet. Åpne deretter en vannkran og la trykket gå ut av rørene.<br>'
-               '<b>Varme:</b> Ikke skru av varmen. Hytta settes automatisk i sparemodus.</p>'
+               '<b>Varme:</b> Ikke skru av varmen. Hytta settes automatisk i sparemodus etter avreise.</p>'
                '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
                '<p><b>Fyll ut utsjekkskjemaet til slutt.</b> Der krysser du av for det du har gjort og for basisvarer som mangler, '
                'så vi rekker å fylle på til neste gjest.</p>'
