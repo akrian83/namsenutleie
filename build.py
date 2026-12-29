@@ -860,10 +860,12 @@ def p_hytte_info():
         ('<span id="senger" style="scroll-margin-top:70px">Sengeplasser</span>', "Maks 5 gjester: 2 i dobbeltsengen, 2 i køyesengen og 1 i sovesofaen på hemsen."),
     ])
     varme = _spec([
-        ("Når dere kommer", "Skru opp varmen i gangen og på badet. Den står på minimum når hytta er tom. Gulvvarme bruker noen timer på å bli varm."),
-        ("Stua", "Dere kan justere varmen i stua selv. Merk dere hva den stod på, og sett den tilbake før dere drar. Den skal ikke skrus av."),
-        ("Under oppholdet", "Lukk vinduer og ytterdør når varmen står på. Ikke dekk til varmeovner eller tørk klær på dem."),
-        ("Når dere drar", "Skru varmen i gangen og på badet ned på minimum. Sett varmen i stua tilbake slik den stod, og la den stå på."),
+        ("Slik justeres varmen", "Gulvvarmen i gangen og på badet styres med termostaten på veggen i hvert rom. Skru opp for varmere og ned for kaldere. Gulvvarme er treg, så vent noen timer før dere justerer på nytt."),
+        ("Når dere kommer", "Gangen og badet står på minimum når hytta er tom. Skru opp termostatene når dere kommer."),
+        ("Stua", "Varmen i stua skal stå på hele tiden, også når dere drar."),
+        ("Soverommene", "Soverommene har ikke egen varme. La dørene stå åpne, så kommer varmen inn fra stua."),
+        ("Godt å vite", "Lukk vinduer og ytterdør når varmen står på. Ikke dekk til varmeovner eller tørk klær på dem."),
+        ("Når dere drar", "Skru termostatene i gangen og på badet ned på minimum. La varmen i stua stå på."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
@@ -873,7 +875,7 @@ def p_hytte_info():
     avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
                '<p>Vask og rydd først. Ta vann og varme til slutt, siden dere trenger vannet til vaskingen.</p>'
                '<p><b>Vann:</b> Skru igjen hovedkranen på badet ved toalettet. Åpne deretter en vannkran og la trykket gå ut av rørene.<br>'
-               '<b>Varme:</b> Skru varmen i gangen og på badet ned på minimum. Sett varmen i stua tilbake slik den stod da dere kom, og la den stå på.</p>'
+               '<b>Varme:</b> Skru termostatene i gangen og på badet ned på minimum. La varmen i stua stå på.</p>'
                '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
                '<p><b>Fyll ut utsjekkskjemaet til slutt.</b> Der krysser du av for det du har gjort og for basisvarer som mangler, '
                'så vi rekker å fylle på til neste gjest.</p>'
