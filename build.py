@@ -841,7 +841,7 @@ def p_hytte_info():
         ("Nøkkel", "Kodelås på døra. Koden får du tilsendt før ankomst."),
         ("Vann", "Skru på hovedkranen på badet (ved toalettet) når du kommer, og skru den igjen når du drar."),
         ("Wifi", wifi),
-        ("Sengeplasser", "Plass til 5+: 4 faste, pluss sovesofa på hemsen."),
+        ("Sengeplasser", "5 gjester er det normale: 4 faste sengeplasser, pluss sovesofa på hemsen. <a href=\"#senger\">Er dere flere?</a>"),
         ("Ta med", "Sengetøy og håndklær."),
     ])
     ankomst = _spec([
@@ -856,8 +856,10 @@ def p_hytte_info():
         ("TV i stua", "Smart-TV med apper for strømming. Logg inn med egne kontoer, og husk å logge ut før dere drar."),
         ("TV på hemsen", f'TV med Chromecast. Her velger dere innholdet på telefon eller PC og sender det til TV-en. <a href="{BASE}/hytte/tv/">Slik gjør dere det</a>.'),
         ("Dette finnes", "Støvsuger og vaskesaker, og noe basisvarer: toalettpapir, håndsåpe og oppvasksaker."),
-        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Det er 7 sett med dyner og puter på hytta."),
-        ("Sengeplasser", "Plass til 5+: 4 faste sengeplasser, pluss sovesofa på hemsen. Trenger dere en soveplass til, kan dere ta med egen madrass. Antall gjester må stemme med bestillingen."),
+        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes på hytta (7 sett, men det er ikke 7 faste sengeplasser)."),
+        ('<span id="senger" style="scroll-margin-top:70px">Sengeplasser</span>', "Hytta passer best for 5 gjester: 2 i dobbeltsengen, 2 i køyesengen og 1 i sovesofaen på hemsen."),
+        ("Flere enn 5?", "Det kan gå når noen av dere er barn, for eksempel 3 voksne og 4 barn. Da må 2 dele sovesofaen, og den sjuende trenger en ekstra madrass. Hytta egner seg ikke for 7 voksne. Antall gjester må stemme med bestillingen, og er dere flere enn 6, må det avtales med oss på forhånd."),
+        ("Ekstra madrass", "Vi har ikke ekstra madrass på hytta. Ta med egen, eller spør oss på forhånd."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
