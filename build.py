@@ -861,9 +861,9 @@ def p_hytte_info():
     ])
     varme = _spec([
         ("Når dere kommer", "Skru opp varmen i gangen og på badet. Den står på minimum når hytta er tom. Gulvvarme bruker noen timer på å bli varm."),
-        ("Stua", "Varmen i stua styres fra avstand og skal stå på hele tiden. Er det for kaldt eller for varmt, ta kontakt med oss."),
+        ("Stua", "Dere kan justere varmen i stua selv. Merk dere hva den stod på, og sett den tilbake før dere drar. Den skal ikke skrus av."),
         ("Under oppholdet", "Lukk vinduer og ytterdør når varmen står på. Ikke dekk til varmeovner eller tørk klær på dem."),
-        ("Når dere drar", "Skru varmen i gangen og på badet ned på minimum. La varmen i stua stå på."),
+        ("Når dere drar", "Skru varmen i gangen og på badet ned på minimum. Sett varmen i stua tilbake slik den stod, og la den stå på."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
@@ -873,7 +873,7 @@ def p_hytte_info():
     avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
                '<p>Vask og rydd først. Ta vann og varme til slutt, siden dere trenger vannet til vaskingen.</p>'
                '<p><b>Vann:</b> Skru igjen hovedkranen på badet ved toalettet. Åpne deretter en vannkran og la trykket gå ut av rørene.<br>'
-               '<b>Varme:</b> Skru varmen i gangen og på badet ned på minimum. La varmen i stua stå på, den styres fra avstand.</p>'
+               '<b>Varme:</b> Skru varmen i gangen og på badet ned på minimum. Sett varmen i stua tilbake slik den stod da dere kom, og la den stå på.</p>'
                '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
                '<p><b>Fyll ut utsjekkskjemaet til slutt.</b> Der krysser du av for det du har gjort og for basisvarer som mangler, '
                'så vi rekker å fylle på til neste gjest.</p>'
