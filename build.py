@@ -525,7 +525,6 @@ def p_home(c):
     ('hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, kaffetrakter og vask under vinduet', 'Kjøkken', '4/3'),
     ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
     ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng'),
-    ('hytte-hems-sofa.jpg', 'Hems med rød sovesofa, hvitt bord og lyslenker under skråtaket', 'Hems med sovesofa'),
     ('hytte-bad.jpg', 'Flislagt bad med dusj, servant og toalett', 'Bad med dusj')],
     text=f'To soverom og hems, kjøkken og stue med hjørnesofa. <a href="{hytte}">Alt om hytta</a>.')}
 {duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
@@ -857,8 +856,8 @@ def p_hytte_info():
         ("TV i stua", "Smart-TV med apper for strømming. Logg inn med egne kontoer, og husk å logge ut før dere drar."),
         ("TV på hemsen", f'TV med Chromecast. Her velger dere innholdet på telefon eller PC og sender det til TV-en. <a href="{BASE}/hytte/tv/">Slik gjør dere det</a>.'),
         ("Dette finnes", "Støvsuger og vaskesaker, og noe basisvarer: toalettpapir, håndsåpe og oppvasksaker."),
-        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Det er 5 sett med dyner og puter på hytta."),
-        ("Sengeplasser", "Plass til 5+: 4 faste sengeplasser, pluss sovesofa på hemsen."),
+        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Det er 7 sett med dyner og puter på hytta."),
+        ("Sengeplasser", "Plass til 5+: 4 faste sengeplasser, pluss sovesofa på hemsen. Trenger dere en soveplass til, kan dere ta med egen madrass. Antall gjester må stemme med bestillingen."),
     ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
