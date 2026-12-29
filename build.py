@@ -861,12 +861,19 @@ def p_hytte_info():
         ("Flere enn 5?", "Det kan gå når noen av dere er barn, for eksempel 3 voksne og 4 barn. Da må 2 dele sovesofaen, og den sjuende trenger en ekstra madrass. Hytta egner seg ikke for 7 voksne. Antall gjester må stemme med bestillingen, og er dere flere enn 6, må det avtales med oss på forhånd."),
         ("Ekstra madrass", "Vi har ikke ekstra madrass på hytta. Ta med egen, eller spør oss på forhånd."),
     ])
+    varme = _spec([
+        ("Når dere kommer", "Skru opp varmen i gangen og på badet. Den står på minimum når hytta er tom. Gulvvarme bruker noen timer på å bli varm."),
+        ("Stua", "Varmen i stua styres fra avstand og skal stå på hele tiden. Er det for kaldt eller for varmt, ta kontakt med oss."),
+        ("Under oppholdet", "Lukk vinduer og ytterdør når varmen står på. Ikke dekk til varmeovner eller tørk klær på dem."),
+        ("Når dere drar", "Skru varmen i gangen og på badet ned på minimum. La varmen i stua stå på."),
+    ])
     regler = ('<ul class="tick"><li>Røyking er ikke tillatt.</li>'
               '<li>Vis vanlig god oppførsel, og ikke vær til sjenanse for naboer eller andre gjester i anlegget.</li>'
               '<li>Dyr er tillatt, men skal ikke ligge i senger eller sofa.</li>'
               '<li>Det er ikke tillatt å lade elbil fra hytta.</li>'
               '<li>Levende lys skal ikke forlates uten tilsyn.</li></ul>')
     avreise = ('<p>Hytta vaskes av gjestene før avreise, slik at den er klar til neste gjest. Vaskeartikler står på hytta.</p>'
+               '<p>Vask og rydd først. Ta vann og varme til slutt, siden dere trenger vannet til vaskingen.</p>'
                '<p><b>Vann:</b> Skru igjen hovedkranen på badet ved toalettet. Åpne deretter en vannkran og la trykket gå ut av rørene.<br>'
                '<b>Varme:</b> Skru varmen i gangen og på badet ned på minimum. La varmen i stua stå på, den styres fra avstand.</p>'
                '<ul class="tick">' + "".join(f"<li>{x}</li>" for x in UTSJEKK_OPPGAVER) + '</ul>'
@@ -883,7 +890,7 @@ def p_hytte_info():
           '<li><b><a href="tel:113">113</a></b><span>Ambulanse</span></li>'
           '<li><b><a href="tel:116117">116 117</a></b><span>Legevakt</span></li></ul>'
           f'<p style="margin:12px 0 0;font-size:.95rem">Adresse ved nødanrop: <b>{HYTTE_ADR}</b></p></div>')
-    nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [("kort", "Kort fortalt"), ("ankomst", "Ankomst"), ("hytta", "Hytta"),
+    nav = "".join(f'<a href="#{a}">{t}</a>' for a, t in [("kort", "Kort fortalt"), ("ankomst", "Ankomst"), ("hytta", "Hytta"), ("varme", "Varme"),
                                                          ("regler", "Husregler"), ("avreise", "Avreise"), ("kontakt", "Kontakt")])
     return (f'<div class="gtop"><div class="wrap"><h1>Velkommen til hytta</h1><p>Praktisk informasjon før og under oppholdet.</p></div></div>'
             f'<nav class="gnav" aria-label="Innhold"><div class="wrap">{nav}</div></nav><main>'
@@ -894,9 +901,10 @@ def p_hytte_info():
                       + f'<figure style="margin:0"><img src="{BASE}/images/hytte-parkering.png" alt="Kart over Dunasetervegen med hytte nr. 14 ringet inn i svart og parkeringsområdene merket med rødt" loading="lazy" style="width:100%;max-width:820px;height:auto;display:block;border-radius:6px;border:1px solid var(--line)">'
                       '<figcaption style="font-size:.92rem;padding-top:8px">Hytta (nr. 14) er ringet inn i svart. Parkering er merket med rødt.</figcaption></figure>')
             + section('<h2 id="hytta">På hytta</h2>' + hytta + KAFFE, tint=True)
-            + section('<h2 id="regler">Husregler</h2>' + regler)
-            + section('<h2 id="avreise">Før avreise</h2>' + avreise, tint=True)
-            + section('<h2 id="kontakt">Kontakt og nødsituasjoner</h2>' + kontakt)
+            + section('<h2 id="varme">Varme i hytta</h2>' + varme)
+            + section('<h2 id="regler">Husregler</h2>' + regler, tint=True)
+            + section('<h2 id="avreise">Før avreise</h2>' + avreise)
+            + section('<h2 id="kontakt">Kontakt og nødsituasjoner</h2>' + kontakt, tint=True)
             + '</main>')
 
 
