@@ -525,6 +525,7 @@ def p_home(c):
     ('hytte-kjokken.jpg', 'Kjøkken med hvite skap, mørk benkeplate, kaffetrakter og vask under vinduet', 'Kjøkken', '4/3'),
     ('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng og leselamper', 'Soverom med dobbeltseng'),
     ('hytte-sov-koye.jpg', 'Soverom med køyeseng og stige', 'Soverom med køyeseng'),
+    ('hytte-hems-sofa.jpg', 'Hems med rød sovesofa, hvitt bord og lyslenker under skråtaket', 'Hems med sovesofa'),
     ('hytte-bad.jpg', 'Flislagt bad med dusj, servant og toalett', 'Bad med dusj')],
     text=f'To soverom og hems, kjøkken og stue med hjørnesofa. <a href="{hytte}">Alt om hytta</a>.')}
 {duo(c, 'snoskuter-hero.jpg', 'To Polaris snøskutere i dyp snø', 'Ta med skuteren til hytta',
@@ -699,12 +700,15 @@ def p_hytte(c):
      '<p>Kjøkken med stekeovn, platetopp, vask og basis kjøkkenutstyr, og spisebordet like ved.</p>', tag='Kjøkken', flip=True)}
 {duo(c, 'hytte-spis.jpg', 'Hvitt spisebord med saueskinn på benkene, grønne gardiner og vinduer mot vinterkvelden', 'Plass rundt bordet',
      '<p>Spisebord med benker på begge sider, så alle får plass til frokost før bakken åpner.</p>', tag='Spiseplass', ratio='4/3')}
-{gallery(c, 'Soverom og bad',
+{gallery(c, 'Soverom, hems og bad',
     [('hytte-sov-dobbel.jpg', 'Soverom med dobbeltseng, hylle med leselamper og kommode', 'Soverom 1: dobbeltseng'),
      ('hytte-sov-koye.jpg', 'Soverom med køyeseng, stige og leselamper', 'Soverom 2: køyeseng'),
+     ('hytte-hems-tv.jpg', 'TV på lav benk under skråtaket på hemsen, med lyslenker og vindu', 'Hems: TV og sovesofa'),
      ('hytte-bad.jpg', 'Flislagt bad med dusj, servant og toalett', 'Bad med dusj og toalett'),
 ],
     text='Ta med eget sengetøy og egne håndklær. Hytta vaskes etter bruk, slik at den er klar til neste gjest.')}
+{duo(c, 'hytte-hems-sofa.jpg', 'Hems med rød sovesofa, hvitt bord og lyslenker under skråtaket', 'Egen krok på hemsen',
+     '<p>Oppe på hemsen er det sovesofa og egen TV. Et fint sted å trekke seg tilbake, og en ekstra soveplass når dere er flere.</p>', tag='Hems', ratio='4/3')}
 {duo(c, 'hytte-veranda.jpg', 'Overbygd veranda med to kurvstoler, lite bord og lykter, med rimfrost i trærne utenfor', 'Kaffe på verandaen',
      '<p>Verandaen er overbygd, med stoler og bord. Her kan du sitte ute også når det snør.</p>', tag='Veranda', flip=True, ratio='3/4')}
 {duo(c, 'omr-skuterlopa.jpg', 'Snøskuterløype gjennom snødekt granskog en solskinnsdag, sett fra førersetet', 'Ut i skogen på skuter',
@@ -750,7 +754,7 @@ def p_hytte(c):
 
 
 # ---------- Skjulte gjestesider for hytta ----------
-# Bygges til /hytte/info/ og /hytte/utsjekk/. Ikke i menyen, ikke i sitemap, og merket noindex.
+# Bygges til /hytte/info/, /hytte/tv/ og /hytte/utsjekk/. Ikke i menyen, ikke i sitemap, og merket noindex.
 # Gjestene får lenken etter bestilling.
 HYTTE_ADR = "Dunasetervegen 14, 7870 Grong"
 HYTTE_KART = "https://www.google.com/maps/search/?api=1&query=Dunasetervegen+14%2C+7870+Grong"
@@ -850,6 +854,8 @@ def p_hytte_info():
         ("Oppvarming", "Elektrisk oppvarming, med gulvvarme i de fleste rom."),
         ("Kjøkken", "Basis kjøkkenutstyr, vannkoker, kaffetrakter og presskanne."),
         ("Bad", "Bad med dusj og toalett."),
+        ("TV i stua", "Smart-TV med apper for strømming. Logg inn med egne kontoer, og husk å logge ut før dere drar."),
+        ("TV på hemsen", f'TV med Chromecast. Her velger dere innholdet på telefon eller PC og sender det til TV-en. <a href="{BASE}/hytte/tv/">Slik gjør dere det</a>.'),
         ("Dette finnes", "Støvsuger og vaskesaker, og noe basisvarer: toalettpapir, håndsåpe og oppvasksaker."),
         ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Det er 5 sett med dyner og puter på hytta."),
         ("Sengeplasser", "Plass til 5+: 4 faste sengeplasser, pluss sovesofa på hemsen."),
@@ -893,6 +899,41 @@ def p_hytte_info():
             + '</main>')
 
 
+CAST_HJELP = "https://support.google.com/chromecast/answer/3006709?hl=no"
+CAST_HJELP_PC = "https://support.google.com/chromecast/answer/3228332?hl=no"
+
+
+def p_hytte_tv():
+    def steg(*li):
+        return '<ol style="margin:0;padding-left:22px;display:grid;gap:10px;max-width:720px">' + "".join(f"<li>{x}</li>" for x in li) + "</ol>"
+    ikon = ('<svg viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Cast-ikonet" style="vertical-align:-5px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6"/><path d="M3 12a7 7 0 0 1 7 7M3 15.5A3.5 3.5 0 0 1 6.5 19"/><path d="M3 19h.01"/></svg>')
+    return (f'<div class="gtop"><div class="wrap"><h1>TV på hytta</h1><p>Smart-TV i stua og Chromecast på hemsen.</p></div></div><main>'
+            + section('<h2>TV i stua</h2><p>TV-en nede er en smart-TV med apper for strømming. Åpne appen på TV-en og logg inn med egen konto. Husk å logge ut før dere drar.</p>', tint=True)
+            + section('<h2>TV på hemsen: før dere starter</h2>'
+                      '<p>TV-en på hemsen har Chromecast. Dere starter filmen eller serien på telefon, nettbrett eller PC og sender den til TV-en. Det kalles å caste.</p>'
+                      + steg('Slå på TV-en, og velg inngangen (HDMI) der Chromecast vises.',
+                             f'Koble telefonen eller PC-en til wifi-nettet <b>{WIFI_NETT}</b>. Den må være på samme nett som Chromecast. Mobildata virker ikke.'))
+            + section('<h2>Fra telefon eller nettbrett</h2>'
+                      + steg('Åpne appen dere vil se fra, for eksempel YouTube eller NRK TV.',
+                             f'Trykk på Cast-ikonet {ikon}. Ser dere det ikke, start filmen først. Da kommer det ofte fram i avspilleren.',
+                             'Velg Chromecast i listen. Bildet kommer opp på TV-en, og telefonen brukes som fjernkontroll.',
+                             'For å avslutte: trykk på Cast-ikonet igjen og velg <b>Koble fra</b>.')
+                      + '<p><b>iPhone og iPad:</b> Første gang spør appen om tilgang til lokalt nettverk. Svar ja, ellers finner den ikke TV-en.</p>', tint=True)
+            + section('<h2>Fra PC eller Mac</h2>'
+                      + steg('Åpne nettleseren Google Chrome, og gå til siden dere vil se.',
+                             'Trykk på de tre prikkene øverst til høyre, og velg <b>Cast, lagre og del</b> og deretter <b>Cast…</b>',
+                             'Velg Chromecast i listen. Da vises fanen på TV-en. Vil dere vise hele skjermen, velger dere <b>Kilder</b> og <b>Cast skjerm</b> først.',
+                             'For å avslutte: trykk på Cast-ikonet ved adressefeltet og velg <b>Stopp casting</b>.'))
+            + section('<h2>Hvis det ikke virker</h2><ul class="tick">'
+                      f'<li>Sjekk at enheten er på wifi-nettet {WIFI_NETT}, og at VPN er slått av.</li>'
+                      '<li>Lukk appen helt og åpne den igjen.</li>'
+                      '<li>Noen apper støtter ikke casting fra telefon til alle Chromecast-modeller. Det gjelder blant annet Netflix. Prøv fra Chrome på PC, eller bruk smart-TV-en i stua.</li></ul>'
+                      f'<p>Mer hjelp fra Google: <a href="{CAST_HJELP}">caste fra telefon</a> og <a href="{CAST_HJELP_PC}">caste fra PC</a>.</p>'
+                      f'<p><a class="btn ghost" href="{BASE}/hytte/info/">Tilbake til gjesteinfo</a></p>', tint=True)
+            + '</main>')
+
+
 def p_hytte_utsjekk():
     if UTSJEKK_SKJEMA:
         return (f'<meta http-equiv="refresh" content="0; url={UTSJEKK_SKJEMA}">'
@@ -930,6 +971,7 @@ def p_hytte_takk():
 
 GJEST_SIDER = {
     "hytte/info": ("Gjesteinfo hytte", p_hytte_info),
+    "hytte/tv": ("TV på hytta", p_hytte_tv),
     "hytte/utsjekk": ("Utsjekk hytte", p_hytte_utsjekk),
     "hytte/utsjekk/takk": ("Takk", p_hytte_takk),
 }
