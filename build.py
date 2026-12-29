@@ -464,7 +464,7 @@ def section(inner, tint=False):
 
 
 TILES = [
-    ("hytte", "hytte-vinter-dag.jpg", "Mørk hytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · Plass til 5+"),
+    ("hytte", "hytte-vinter-dag.jpg", "Mørk hytte med snø på taket og overbygd veranda", "Hytte", "Ved Grong skisenter · Plass til 5"),
     ("snoskuter", "snoskuter-hero.jpg", "To Polaris snøskutere i dyp snø", "Snøskuter", f"Polaris SKS og RMK · fra {kr(1990)} per døgn"),
     ("henger", "henger-side.jpg", "Skuter- og varehenger", "Henger", f"Skuter- og varehenger · fra {kr(700)} per døgn"),
     ("racing-simulator", None, "", "Simulator", f"Fullskala rigg · {kr(5500)} inntil 4 døgn"),
@@ -511,10 +511,10 @@ def p_home(c):
     hytte = c.link("hytte")
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk hytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
-       sub='Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5+, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
+       sub='Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
-{facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}
 {scene(c, 'omr-bjorgan-luft.jpg', 'Grong skisenter og hyttefeltene på Bjørgan sett fra lufta en klar vinterdag', ['Midt i', 'skiområdet.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
@@ -688,7 +688,7 @@ def p_hytte(c):
        sub=f'Hytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
        cta=hytte_book())}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
-{facts([('5+', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
@@ -731,7 +731,7 @@ def p_hytte(c):
     <div class="panel"><h3>Nøkkeldata</h3><dl class="spec">
       <dt>Adresse</dt><dd>Dunasetervegen 14, 7870 Grong (ved Grong skisenter)</dd>
       <dt>Soverom</dt><dd>2 + hems</dd>
-      <dt>Sengeplasser</dt><dd>Plass til 5+: 4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
+      <dt>Sengeplasser</dt><dd>Plass til 5: 4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
       <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
       <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr</dd>
       <dt>Bad</dt><dd>Dusj og toalett</dd>
@@ -841,7 +841,7 @@ def p_hytte_info():
         ("Nøkkel", "Kodelås på døra. Koden får du tilsendt før ankomst."),
         ("Vann", "Skru på hovedkranen på badet (ved toalettet) når du kommer, og skru den igjen når du drar."),
         ("Wifi", wifi),
-        ("Sengeplasser", "5 gjester er det normale: 4 faste sengeplasser, pluss sovesofa på hemsen. <a href=\"#senger\">Er dere flere?</a>"),
+        ("Sengeplasser", "Maks 5 gjester: 4 faste sengeplasser, pluss sovesofa på hemsen."),
         ("Ta med", "Sengetøy og håndklær."),
     ])
     ankomst = _spec([
@@ -856,10 +856,8 @@ def p_hytte_info():
         ("TV i stua", "Smart-TV med apper for strømming. Logg inn med egne kontoer, og husk å logge ut før dere drar."),
         ("TV på hemsen", f'TV med Chromecast. Her velger dere innholdet på telefon eller PC og sender det til TV-en. <a href="{BASE}/hytte/tv/">Slik gjør dere det</a>.'),
         ("Dette finnes", "Støvsuger og vaskesaker, og noe basisvarer: toalettpapir, håndsåpe og oppvasksaker."),
-        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes på hytta (7 sett, men det er ikke 7 faste sengeplasser)."),
-        ('<span id="senger" style="scroll-margin-top:70px">Sengeplasser</span>', "Hytta passer best for 5 gjester: 2 i dobbeltsengen, 2 i køyesengen og 1 i sovesofaen på hemsen."),
-        ("Flere enn 5?", "Det kan gå når noen av dere er barn, for eksempel 3 voksne og 4 barn. Da må 2 dele sovesofaen, og den sjuende trenger en ekstra madrass. Hytta egner seg ikke for 7 voksne. Antall gjester må stemme med bestillingen, og er dere flere enn 6, må det avtales med oss på forhånd."),
-        ("Ekstra madrass", "Vi har ikke ekstra madrass på hytta. Ta med egen, eller spør oss på forhånd."),
+        ("Ta med selv", "Sengetøy (dynetrekk, putevar, laken) og håndklær. Dyner og puter finnes på hytta."),
+        ('<span id="senger" style="scroll-margin-top:70px">Sengeplasser</span>', "Maks 5 gjester: 2 i dobbeltsengen, 2 i køyesengen og 1 i sovesofaen på hemsen."),
     ])
     varme = _spec([
         ("Når dere kommer", "Skru opp varmen i gangen og på badet. Den står på minimum når hytta er tom. Gulvvarme bruker noen timer på å bli varm."),
@@ -1030,7 +1028,7 @@ def p_utleie(c):
     ]
     if c.live("hytte"):
         rows.insert(0, ("hytte", "hytte-vinter-dag.jpg", "Mørk hytte med snø på taket og overbygd veranda",
-                     "Hytte ved Grong skisenter", "Hytte med to soverom og hems, plass til 5+. Kort vei til bakken.",
+                     "Hytte ved Grong skisenter", "Hytte med to soverom og hems, plass til 5. Kort vei til bakken.",
                      ("Pris på Airbnb <small>eller kontakt oss direkte</small>" if AIRBNB_HYTTE else "Pris <small>etter avtale</small>")))
     rows.append(rows.pop(1))  # campingvogna (sommer) sist
     cards = "".join(
@@ -1137,7 +1135,7 @@ OG_IMG = {"": "hytte-vinter-kveld.jpg", "hytte": "hytte-vinter-kveld.jpg", "snos
 # Tittel (helst under ca. 60 tegn) og metabeskrivelse (ca. 120–160 tegn) per side. Lokale søkeord først.
 META = {
     "": ("Hytte til leie ved Grong skisenter | Namsen Utleie",
-         "Lei hytte ved Grong skisenter, kort vei til heis og skistue. Plass til 5+, gulvvarme og kodelås. Snøskuter, henger og campingvogn fra Overhalla."),
+         "Lei hytte ved Grong skisenter, kort vei til heis og skistue. Plass til 5, gulvvarme og kodelås. Snøskuter, henger og campingvogn fra Overhalla."),
     "utleie": ("Utleie i Namdalen: hytte, snøskuter, henger | Namsen Utleie",
                "Hytteutleie ved Grong skisenter, og utleie av snøskuter, henger og campingvogn i Overhalla og Namdalen. Se priser og book på nett."),
     "adria-altea-552-pk-galleri": ("Leie campingvogn i Namdalen | Adria Altea 552 PK",
@@ -1147,8 +1145,8 @@ META = {
     "henger": ("Leie henger i Overhalla – skuter- og varehenger | Namsen Utleie",
                f"Lei skuter- og varehenger i Overhalla. Til snøskuter, flyttelass og hageavfall. Fra {kr(700)} per døgn, henting i Overhalla."),
     "racing-simulator": ("Leie racing-simulator i Namdalen | Namsen Utleie", "Lei profesjonell racing-simulator med Fanatec-utstyr og tre skjermer."),
-    "hytte": ("Hytteutleie ved Grong skisenter – hytte for 5+ | Namsen Utleie",
-              "Lei hytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5+, gulvvarme. Book på Airbnb eller direkte."),
+    "hytte": ("Hytteutleie ved Grong skisenter – hytte for 5 | Namsen Utleie",
+              "Lei hytte i Dunasetervegen 14 ved Grong skisenter, nær heis og skistue. To soverom og hems, plass til 5, gulvvarme. Book på Airbnb eller direkte."),
     "om-oss": ("Om Namsen Utleie – utleie i Overhalla og Namdalen", "Namsen Utleie er et lokalt utleiefirma i Overhalla, drevet av AKRI Holding AS. Hytte ved Grong skisenter, snøskuter, henger og campingvogn."),
     "kontakt": ("Kontakt Namsen Utleie i Overhalla", "Kontakt Namsen Utleie på post@namsenutleie.no eller +47 95 94 68 55. Henting i Svalivegen 84, 7863 Overhalla."),
     "personvern": ("Personvern og informasjonskapsler | Namsen Utleie", "Slik behandler Namsen Utleie (AKRI Holding AS) personopplysninger, og hvordan du godtar, avslår eller trekker tilbake samtykke til måling med Meta Pixel."),
@@ -1172,7 +1170,7 @@ def jsonld(slug):
     if slug == "hytte":
         hytte = {
             "@type": "House", "@id": url + "#hytta", "name": "Hytte ved Grong skisenter", "url": url,
-            "description": "Hytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5+: fire faste sengeplasser og sovesofa på hemsen.",
+            "description": "Hytte med to soverom og hems ved Grong skisenter, nær heis og skistue. Plass til 5: fire faste sengeplasser og sovesofa på hemsen.",
             "image": [DOMAIN + "/images/" + f for f in ("hytte-vinter-kveld.jpg", "hytte-vinter-dag.jpg", "hytte-stue-sofa.jpg", "hytte-spis.jpg", "hytte-kjokken.jpg")],
             "address": {"@type": "PostalAddress", "streetAddress": "Dunasetervegen 14", "postalCode": "7870", "addressLocality": "Grong", "addressCountry": "NO"},
             "numberOfRooms": 2, "numberOfBedrooms": 2, "numberOfBathroomsTotal": 1,
