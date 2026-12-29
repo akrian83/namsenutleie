@@ -511,10 +511,10 @@ def p_home(c):
     hytte = c.link("hytte")
     return f"""<main>
 {scene(c, 'hytte-vinter-kveld.jpg', 'Mørk hytte en vinterkveld, med lys over døra og rimfrost i trærne – hytte til leie ved Grong skisenter', ['Hytte ved', 'Grong skisenter'], h='h1', eager=True, tag='Vinter 2026/27',
-       sub='Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i de fleste rom.',
+       sub='Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i stue, bad og yttergang. Book på Airbnb, eller kontakt oss direkte på <a href="mailto:post@namsenutleie.no">post@namsenutleie.no</a>.' if AIRBNB_HYTTE else 'Hytte til leie i Grong, i hyttefeltet nær heis og skistue. Plass til 5, med fire sengeplasser og sovesofa på hems, og gulvvarme i stue, bad og yttergang.',
        cta=f'<a class="btn" href="{hytte}">Se hytta</a>' + hytte_book('ghost'),
        after='<nav class="also" aria-label="Mer å leie"><span>Også til leie:</span>' + "".join(f'<a href="{c.link(s)}">{t}</a>' for s, t in [("snoskuter", "Snøskuter"), ("henger", "Henger"), ("adria-altea-552-pk-galleri", "Campingvogn"), ("racing-simulator", "Racing-simulator")] if c.live(s)) + '</nav>')}
-{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i stue, bad og yttergang'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}
 {scene(c, 'omr-bjorgan-luft.jpg', 'Grong skisenter og hyttefeltene på Bjørgan sett fra lufta en klar vinterdag', ['Midt i', 'skiområdet.'], cls='half r',
        sub='Alpint, langrenn og snøskuterløyper i samme område. Sjekk åpningstidene hos Grong skisenter før turen.')}
@@ -688,7 +688,7 @@ def p_hytte(c):
        sub=f'Hytte til leie med to soverom og hems, i hyttefeltet nær heis og skistue. Alpint, langrenn og snøskuter i samme område. {pris}',
        cta=hytte_book())}
 {scene(c, 'hytte-vinter-dag.jpg', 'Hytta på dagtid med snø på taket, overbygd veranda og furu bak', ['Skia av.', 'Støvlene i gangen.', 'Nå er du fremme.'], cls='split fl r')}
-{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i de fleste rom'), ('Kodelås', 'selvbetjent innsjekk')])}
+{facts([('5', 'gjester'), ('2 + hems', 'soverom'), ('Gulvvarme', 'i stue, bad og yttergang'), ('Kodelås', 'selvbetjent innsjekk')])}
 {hyttefelt(c)}
 {scene(c, 'omr-bakke-kveld.jpg', 'Alpinbakken ved Grong skisenter opplyst av flomlys en vinterkveld', ['Bakken er tent', 'når mørket kommer.'],
        sub='Grong skisenter har flomlys i bakken, så skidagen trenger ikke slutte når sola går ned. Sjekk åpningstidene hos skisenteret før turen.')}
@@ -732,7 +732,7 @@ def p_hytte(c):
       <dt>Adresse</dt><dd>Dunasetervegen 14, 7870 Grong (ved Grong skisenter)</dd>
       <dt>Soverom</dt><dd>2 + hems</dd>
       <dt>Sengeplasser</dt><dd>Plass til 5: 4 faste (dobbeltseng og køyeseng) + sovesofa på hems</dd>
-      <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i de fleste rom</dd>
+      <dt>Oppvarming</dt><dd>Elektrisk, gulvvarme i stue, bad og yttergang</dd>
       <dt>Kjøkken</dt><dd>Basis kjøkkenutstyr</dd>
       <dt>Bad</dt><dd>Dusj og toalett</dd>
       <dt>Inn / ut</dt><dd>Inn kl. 14, ut kl. 11 (søndag: ut 16, inn 18)</dd></dl></div>
