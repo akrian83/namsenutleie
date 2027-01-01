@@ -35,6 +35,8 @@ jobs:
           fi
       - name: Bygg
         run: SITE_BASE="${{ steps.pages.outputs.base_path }}" python3 build.py
+      - name: Test måling og samtykke
+        run: node tests/test_tracking.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
