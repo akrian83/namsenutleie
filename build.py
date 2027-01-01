@@ -271,7 +271,7 @@ PIXEL_OBJEKT = {
     "henger": {"ids": ["snoskutertilhenger"], "name": "Skuter- og varehenger", "cat": "Henger"},
 }
 GA4_ID = "G-3VSCHT938J"
-SAMTYKKE_VERSJON = 2  # Øk tallet hvis formålet med sporingen endres, så alle blir spurt på nytt.
+SAMTYKKE_VERSJON = 3  # Statistikksamtykket omfatter nå også klikk videre til Airbnb.
 
 SAMTYKKE_CSS = """
 #nu-samtykke{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;max-width:560px;margin:0 auto;background:var(--paper);color:var(--ink);
@@ -294,12 +294,15 @@ SAMTYKKE_JS = r"""<script>
 (function(){
 var ID='__PIXEL__',SIDE='__SIDE__',BASE='__BASE__',KEY='nu-samtykke',VER=__VER__,MAKS=365*864e5,d=document,w=window;
 var GA='__GA4__',GA_KEY='ga-disable-'+GA,GA_LASTET=false;
+// Én initialisering per faktisk dokument, også hvis skriptet ved en feil er inkludert flere ganger.
+if(w.__nuMeasurementInitialized)return;w.__nuMeasurementInitialized=true;
 var OBJ=__OBJ__,HYTTE='__HYTTE__',UK=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 function les(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===VER&&Date.now()-s.t<MAKS)return s;}catch(e){}return null;}
 function lagre(m,a){try{localStorage.setItem(KEY,JSON.stringify({v:VER,m:m?1:0,a:a?1:0,t:Date.now()}));}catch(e){}}
 function analyseOk(){var s=les();return !!(GA&&s&&s.a===1&&/^https:\/\/(www\.)?namsenutleie\.no$/.test(location.origin));}
+function tag(){w.dataLayer=w.dataLayer||[];w.dataLayer.push(arguments);}
 function analyse(){if(GA_LASTET||!analyseOk())return;GA_LASTET=true;w[GA_KEY]=false;
-w.dataLayer=w.dataLayer||[];function tag(){w.dataLayer.push(arguments);}
+w.dataLayer=w.dataLayer||[];
 var loc=new URL(location.pathname,location.origin),qs=new URLSearchParams(location.search);
 UK.forEach(function(k){var val=qs.get(k);if(val&&/^[a-zA-Z0-9_.~-]{1,100}$/.test(val))loc.searchParams.set(k,val);});
 var ref='';try{var r=new URL(d.referrer);if(/^https?:$/.test(r.protocol))ref=r.origin+'/';}catch(e){}
@@ -329,7 +332,7 @@ b.setAttribute('role','dialog');b.setAttribute('aria-label','Personvernvalg');
 b.innerHTML='<p><b>Personvernvalg</b>Velg hva vi får måle. Du kan endre valget senere under Informasjonskapsler. <a href="'+BASE+'/personvern/">Les mer</a></p>'
 +'<div class="nu-k"><button type="button" class="nu-sek" data-v="0">Avslå alle</button><button type="button" data-v="2">Godta alle</button></div>'
 +'<details><summary>Tilpass valg</summary>'
-+'<p><label><input type="checkbox" name="nu-statistikk"'+(s&&s.a===1?' checked':'')+'> Nettsidestatistikk (Google Analytics): besøk og trafikkilder.</label></p>'
++'<p><label><input type="checkbox" name="nu-statistikk"'+(s&&s.a===1?' checked':'')+'> Nettsidestatistikk (Google Analytics): besøk, trafikkilder og klikk videre til Airbnb.</label></p>'
 +'<p><label><input type="checkbox" name="nu-marked"'+(s&&s.m===1?' checked':'')+'> Markedsføring (Meta Pixel): annonsemåling og tilpassede annonser.</label></p>'
 +'<button type="button" class="nu-sek" data-v="1">Lagre valg</button></details>';
 b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v===null)return;
@@ -342,26 +345,32 @@ if(m){last();merk();}if(a)analyse();}
 var sist=0;
 d.addEventListener('click',function(e){var t=e.target.closest?e.target:e.target.parentElement;if(!t||!t.closest)return;
 if(t.closest('[data-samtykke]')){e.preventDefault();banner();return;}
-var a=t.closest('a[href]');if(!a||!ok()||!w.fbq)return;var h=a.getAttribute('href')||'';
-if(/^mailto:/i.test(h)){spor('Contact',{content_name:'E-post'});return;}
-if(/^tel:/i.test(h)){spor('Contact',{content_name:'Telefon'});return;}
+var a=t.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
+var metaOk=ok()&&!!w.fbq;
+if(/^mailto:/i.test(h)){if(metaOk)spor('Contact',{content_name:'E-post'});return;}
+if(/^tel:/i.test(h)){if(metaOk)spor('Contact',{content_name:'Telefon'});return;}
 var u;try{u=new URL(a.href);}catch(x){return;}
 var bq=/(^|\.)booqableshop\.com$/.test(u.hostname),ab=/(^|\.)airbnb\.[a-z.]+$/.test(u.hostname);if(!bq&&!ab)return;
+var gaOk=ab&&analyseOk();if(!gaOk&&!metaOk)return;
 if(Date.now()-sist<1500)return;sist=Date.now();
+// Statistikksamtykke og markedsføringssamtykke vurderes uavhengig.
+if(gaOk){analyse();if(GA_LASTET&&analyseOk())tag('event','airbnb_click',{send_to:GA,booking_platform:'airbnb',transport_type:'beacon'});}
+if(metaOk){
 var id=ab?HYTTE:((u.pathname.split('/products/')[1]||'butikk').split('/')[0]);
 var p={content_ids:[id],content_type:'product',content_category:ab?'Hytte':'Booqable'};
+// Dette er et klikk videre, ikke start av betaling eller en bekreftet bestilling.
 spor('BookingKlikk',{content_ids:p.content_ids,content_type:'product',mottaker:ab?'Airbnb':'Booqable'},true);
-if(ab)spor('InitiateCheckout',p);
+}
 if(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&(a.target||'_self')==='_self'){e.preventDefault();var href=a.href;setTimeout(function(){location.href=href;},300);}
 });
-var s=les();if(s){if(s.m===1)last();if(s.a===1)analyse();}else if(ID||GA){slettGa();banner();}merk();
+var s=les();if(s){if(s.m===1)last();if(s.a===1)analyse();}else if(ID||GA){slettGa();slettFb();banner();}merk();
 w.addEventListener('pageshow',function(e){if(e.persisted&&((!ok()&&lastet)||(!analyseOk()&&GA_LASTET)))location.reload();});
 })();
 </script>"""
 
 
 def samtykke_js(slug):
-    if not META_PIXEL_ID:
+    if not META_PIXEL_ID and not GA4_ID:
         return ""
     obj = json.dumps(PIXEL_OBJEKT, ensure_ascii=False)
     return (SAMTYKKE_JS.replace("__PIXEL__", META_PIXEL_ID).replace("__SIDE__", slug).replace("__BASE__", BASE)
@@ -1106,7 +1115,7 @@ PERSONVERN = [
                                            "Merk: Nettbutikken vår hos Booqable (namsen-utleie.booqableshop.com), der snøskuter, henger og campingvogn bestilles, bruker også Meta Pixel. Der lastes den uten at du blir spurt først, fordi Booqable ikke har en samtykkeløsning for butikken. Den registrerer besøk, visning av produkter, handlekurv, start av betaling og fullførte bestillinger med beløp. Valget ditt på denne nettsiden gjelder ikke i nettbutikken.",
                                            "Grunnlaget er samtykke (personvernforordningen artikkel 6 nr. 1 bokstav a, og reglene om informasjonskapsler i ekomloven). Vi og Meta er felles ansvarlige for innsamlingen og overføringen til Meta. Metas videre bruk følger Metas egen personvernerklæring. Meta kan overføre opplysninger til USA. Meta Platforms, Inc. er sertifisert under EU–US Data Privacy Framework.",
                                            'Du kan når som helst trekke tilbake samtykket med knappen «Endre samtykke» øverst på denne siden eller «Informasjonskapsler» nederst på hver side. Da stopper målingen, og informasjonskapslene _fbp og _fbc slettes fra nettleseren.']),
-    ("Nettsidestatistikk med Google Analytics", ["Hvis du velger nettsidestatistikk, bruker vi Google Analytics 4 fra Google Ireland Limited for å måle sidevisninger og trafikkilder. Google får nettleser- og enhetsopplysninger, siden som vises, henvisende domene og eventuelle kampanjemerker. Vi sender ikke skjemaopplysninger, navn eller kontaktopplysninger. Google opplyser at IP-adresser ikke logges eller lagres i GA4.",
+    ("Nettsidestatistikk med Google Analytics", ["Hvis du velger nettsidestatistikk, bruker vi Google Analytics 4 fra Google Ireland Limited for å måle sidevisninger, trafikkilder og klikk videre til Airbnb. Google får nettleser- og enhetsopplysninger, siden som vises, henvisende domene, eventuelle kampanjemerker og en hendelse som viser at du klikket videre til Airbnb. Vi sender ikke selve bestillingen, skjemaopplysninger, navn eller kontaktopplysninger. Klikket er ikke en bekreftet bestilling. Google opplyser at IP-adresser ikke logges eller lagres i GA4.",
                                                 "Grunnlaget er samtykke. Analyseinformasjonskapslene (_ga og _ga_*) varer i opptil seks måneder. Du kan trekke tilbake samtykket under Informasjonskapsler; da slås målingen av og analyseinformasjonskapslene slettes fra nettleseren.",
                                                 'Google kan behandle opplysninger utenfor EØS. Les mer i <a href="https://policies.google.com/technologies/partner-sites?hl=no">Googles informasjon om partnernettsteder</a>.']),
     ("Annonselenker (UTM)", ["Lenker fra annonsene våre kan inneholde kampanjemerker (utm_source, utm_campaign og lignende). Har du godtatt måling, husker nettleseren disse merkene til du lukker fanen, og de legges på lenkene til nettbutikken hos Booqable. Merkene sier hvilken annonse du kom fra, ikke hvem du er."]),
